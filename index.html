@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaFabricApp · Creador de apps</title>
+<meta name="theme-color" content="#0d1117">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+:root{--bg: #0d1117;--panel: #161b22;--border:#30363d;--tx: #e6edf3;--sub: #8b949e;--ac: #8b5cf6;--ok:#2f9e6e;--err:#d64545;--warn:#d29922}
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;overflow-x:hidden}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);padding:16px;width:100%;max-width:640px;margin:0 auto;overflow-x:hidden}
+.card,header,footer{max-width:100%;min-width:0}
+img,canvas,iframe{max-width:100%}
+@media (max-width:420px){body{padding:10px}.card{padding:12px}.row{width:100%}.btn{flex-basis:100%;max-width:100%}.hist{align-items:flex-start;flex-wrap:wrap}.hist .acciones{width:100%}#pv{padding:8px}#pv iframe{min-width:0}}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 18px;flex-wrap:wrap}
+h1{font-size:20px}
+.sub{font-size:12px;color:var(--sub);flex:1;min-width:120px}
+.ico{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),#6d28d9);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.pill{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);color:var(--sub)}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+.pill.err{color:var(--err);border-color:var(--err)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;animation:aparecer .25s ease}
+@keyframes aparecer{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;margin-bottom:4px}
+.card .d{font-size:12.5px;color:var(--sub);margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0d1117;color:var(--tx);font:inherit;font-size:14px;min-width:0}
+textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:12.5px}
+input[type=color]{width:100%;height:44px;padding:4px;border-radius:10px;border:1px solid var(--border);background:#0d1117}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--tx);font:inherit;font-size:14.5px;cursor:pointer;text-decoration:none;flex:1 1 140px;min-width:0;text-align:center;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover:not(:disabled){background:rgba(139,92,246,.12)}
+.btn.pri{background:var(--ac);border-color:transparent;color:#fff;font-weight:600}
+.btn.pri:hover:not(:disabled){background:#7c3aed}
+.btn.gh{background:#1f6feb;border-color:transparent;color:#fff;font-weight:600}
+.btn.peligro{background:transparent;border-color:var(--err);color:var(--err)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+.hidden{display:none!important}
+.log{background:#0a0f14;border:1px solid var(--border);border-radius:10px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.7;margin-top:12px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.log .ok{color:var(--ok)}.log .er{color:var(--err)}.log .wa{color:var(--warn)}
+.acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.note{font-size:12px;color:var(--warn);margin-top:8px}
+footer{text-align:center;color:var(--sub);font-size:11.5px;padding:18px 0}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--border)}
+.hist .t{font-size:14px;font-weight:600}
+.hist .m{font-size:11.5px;color:var(--sub)}
+.hist .acciones{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.hist .acciones a,.hist .acciones button{font-size:11.5px;padding:7px 11px;border-radius:9px;border:1px solid var(--border);color:var(--tx);text-decoration:none;background:#0d1117;cursor:pointer}
+#logoPrev{width:46px;height:46px;border-radius:10px;border:1px solid var(--border);object-fit:cover;display:none;margin-top:6px}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:80;display:none;flex-direction:column;padding:12px}
+#pv.abre{display:flex}
+#pv .tit{flex:1;font-size:15px}
+#pv iframe{flex:1;width:100%;border:none;border-radius:12px;background:#fff}
+.pvx{width:auto;flex:none;padding:9px 14px}
+input[type=text],input[type=number],input[type=password],textarea,select,.log,.hist .acciones a,.hist .acciones button,input[type=file]{background:#000000;color:#f2f2f2}
+#bannerOff{position:fixed;top:0;left:0;right:0;background:var(--err);color:#fff;text-align:center;padding:8px;font-size:13px;z-index:90;display:none}
+#bannerOff.on{display:block}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:95;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+#toast.err{background:var(--err)}
+#toast.ok{background:var(--ok)}
+.spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.editor{border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:10px;background:#0a0f14}
+.editor .coins{font-size:12px;color:var(--sub);margin-bottom:6px}
+.editor .coinc{max-height:160px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px;margin-bottom:8px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;background:#050a0e}
+.editor .coinc button{background:transparent;border:none;color:var(--tx);text-align:left;padding:2px 4px;cursor:pointer;width:100%;border-radius:4px;font:inherit}
+.editor .coinc button:hover{background:rgba(139,92,246,.2)}
+.editor mark{background:rgba(139,92,246,.5);color:inherit;border-radius:2px}
+.reemplazo{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.cc{font-size:11px;color:var(--sub);text-align:right;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:#0a0f14;color:var(--sub);margin:3px 3px 0 0}
+.chip button{background:transparent;border:none;color:var(--err);cursor:pointer;font-size:12px;padding:0;margin-left:2px}
+.zona{border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;transition:border-color .15s,background .15s;margin-top:6px}
+.zona.over{border-color:var(--ac);background:rgba(139,92,246,.08);color:var(--tx)}
+.zona input{display:none}
+.aviso{font-size:12px;color:var(--warn);margin-top:6px}
+.ult{font-size:11.5px;color:var(--sub);margin-top:8px}
+#qrWrap{text-align:center;margin-top:10px}
+#qrWrap canvas{background:#fff;border-radius:8px;padding:6px}
+.modal-priv{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:85;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-priv.abre{display:flex}
+.modal-priv .box{width:100%;max-width:540px;max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+.chk-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--tx);margin:10px 0;cursor:pointer}
+.chk-row input{margin-top:2px;flex:none}
+.repoTop{flex:1 1 100%;margin-top:2px}
+
+.modal-app{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:120;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-app.abre{display:flex}
+.modal-app .box{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--ac);border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.modal-app h2{font-size:17px;margin-bottom:8px}
+.modal-app .mensaje{font-size:14px;line-height:1.55;color:var(--tx);white-space:pre-wrap;user-select:text;overflow-wrap:anywhere}
+.modal-app .dato{display:flex;gap:8px;align-items:center;margin:12px 0;padding:10px;border:1px solid var(--border);border-radius:10px;background:#000;color:#fff}
+.modal-app .dato code{flex:1;user-select:text;overflow-wrap:anywhere;font:13px ui-monospace,monospace}
+.modal-app .dato button{flex:none}
+.modal-app .campo-confirm{margin-top:12px}
+.modal-app .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+
+/* Administrador avanzado de repositorios */
+.repo-admin-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.repo-editor{width:100%;min-height:330px;tab-size:2;white-space:pre;overflow:auto;line-height:1.5}
+.repo-visual{min-height:260px;padding:14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:#111;overflow:auto}
+.repo-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.repo-tabs .sel{background:var(--ac);color:#fff}
+.repo-match{padding:7px;border-bottom:1px solid var(--border);font:11px ui-monospace,monospace;cursor:pointer;white-space:pre-wrap}
+.repo-match:hover{background:rgba(139,92,246,.16)}
+.repo-status{padding:10px;border:1px solid var(--border);border-radius:10px;background:#0a0f14;font-size:12px;white-space:pre-wrap}
+.repo-tree{max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#050a0e;padding:6px;font:12px ui-monospace,monospace}.repo-tree-item{display:flex;gap:6px;align-items:center;padding:6px;border-radius:6px;cursor:pointer}.repo-tree-item:hover{background:rgba(139,92,246,.18)}.repo-tree-dir{color:#f2cc60}.repo-tree-file{color:#b7e3ff}.repo-tree-size{margin-left:auto;color:var(--sub);font-size:10px}
+</style>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://lafabricapp-1-0.onrender.com https://cdnjs.cloudflare.com data: blob:; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' data: blob: https:; connect-src 'self' https://lafabricapp-1-0.onrender.com https://api.github.com https://*.onrender.com;">
+<style id="lf-tema">html,body{background:#0d1117 !important;color:#e6edf3 !important;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important;font-size:16px !important}</style>
+</head>
+<body>
+<div id="bannerOff">⚠ Sin conexión — los cambios se guardan localmente y se reintentan al reconectar.</div>
+<div id="toast"></div>
+
+<div class="modal-app" id="modalApp" role="dialog" aria-modal="true" aria-labelledby="modalAppTit">
+  <div class="box">
+    <h2 id="modalAppTit">LaFabricApp</h2>
+    <div class="mensaje" id="modalAppMsg"></div>
+    <div class="dato hidden" id="modalAppDato"><code id="modalAppDatoTxt"></code><button class="btn" id="modalAppCopiar" type="button">Copiar</button></div>
+    <div class="campo-confirm hidden" id="modalAppCampoWrap"><label id="modalAppCampoLabel">Confirmación</label><input type="text" id="modalAppCampo" autocomplete="off"></div>
+    <div class="acciones"><button class="btn" id="modalAppCancelar" type="button">Cancelar</button><button class="btn pri" id="modalAppAceptar" type="button">Aceptar</button></div>
+  </div>
+</div>
+
+<header>
+  <div class="ico">⚙️</div>
+  <div><h1>LaFabricApp</h1><span class="sub">Apps y webs para clientes</span></div>
+  <span class="pill" id="pillSrv" title="Estado del servidor Render">Render: <span class="spinner"></span></span>
+  <span class="pill" id="pillGh">GitHub: <span class="spinner"></span></span>
+  <button class="btn repoTop" id="bIrRepos" type="button">🗂 Administrar repositorios</button>
+</header>
+
+<div class="card" id="c1">
+  <h2>1 · Conexión con GitHub</h2>
+  <div class="d">La app crea los repositorios, sube los archivos y compila con GitHub Actions.</div>
+  <label>Token de acceso de GitHub (repo + workflow + delete_repo)</label>
+  <input type="password" id="pat" placeholder="ghp_…" autocomplete="off">
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="bPat" style="flex:0 1 auto">Conectar con token</button>
+    <button class="btn peligro hidden" id="bLogout" style="flex:0 1 auto">Desconectar</button>
+  </div>
+</div>
+
+<div class="card hidden" id="c2">
+  <h2>2 · Código HTML y archivos del proyecto</h2>
+  <div class="d">Construí sitios web, PWAs y APKs Android con Capacitor a partir de tu código HTML o archivo ZIP.</div>
+
+  <div id="cajaCodigo" style="margin-top:10px">
+    <label id="lblCodigo" style="margin-top:8px">Pegá el index.html que te generé, o elegí el archivo:</label>
+    <textarea id="manualCode" placeholder="<!DOCTYPE html>…"></textarea>
+    <div class="cc" id="ccCode">0 caracteres</div>
+
+    <label style="margin-top:8px">…o elegí el archivo .html</label>
+    <input type="file" id="manualFile" accept=".html,text/html">
+
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn" id="bToggleFirma" style="flex:1 1 auto">🔓 Firma de APK: Opcional (desactivada)</button>
+    </div>
+
+    <div class="editor hidden" id="cajaFirma" style="margin-top:8px">
+      <h3 style="font-size:14px;margin-bottom:4px">✍️ Firma de APK (Release)</h3>
+      <div class="d">Completá estos datos si querés firmar el APK. Si desactivás la firma arriba, el servidor compilará sin firma de release.</div>
+      <label>Alias de la clave</label>
+      <input type="text" id="firmaAlias" placeholder="mi-clave" autocomplete="off">
+      <label>Contraseña del keystore</label>
+      <input type="password" id="firmaStorePassword" placeholder="Contraseña del almacén" autocomplete="new-password">
+      <label>Contraseña de la clave</label>
+      <input type="password" id="firmaKeyPassword" placeholder="Contraseña de la clave (si es diferente)" autocomplete="new-password">
+      <label>Tipo de keystore</label>
+      <select id="firmaStoreType">
+        <option value="JKS" selected>JKS</option>
+        <option value="PKCS12">PKCS12 / P12</option>
+      </select>
+      <label>Keystore manual (.jks, .keystore o .p12)</label>
+      <input type="file" id="firmaKeystore" accept=".jks,.keystore,.p12,.pfx">
+      <label style="margin-top:8px">📦 ZIP con keystore (.zip)</label>
+      <input type="file" id="firmaKeystoreZip" accept=".zip,application/zip">
+      <div id="firmaZipMsg" class="aviso"></div>
+      <div id="firmaChips" style="margin-top:6px"></div>
+    </div>
+
+    <label style="margin-top:10px">📦 Subir ZIP (HTML + imágenes/videos + keystore)</label>
+    <label class="zona" id="zonaZip" for="zipFile">
+      Arrastrá un .zip acá o tocá para elegir
+      <input type="file" id="zipFile" accept=".zip,application/zip">
+    </label>
+    <div id="zipMsg" class="aviso"></div>
+    <div id="zipChips" style="margin-top:6px"></div>
+    <label style="margin-top:10px">🖼🎬 Subir imágenes y videos (se guardan con su nombre)</label>
+    <label class="zona" id="zonaImg" for="imgFiles">
+      Arrastrá imágenes o videos (png, jpg, webp, svg, mp4, webm) o tocá para elegir
+      <input type="file" id="imgFiles" accept="image/*,video/*" multiple>
+    </label>
+    <div id="imgChips" style="margin-top:6px"></div>
+
+    <label style="margin-top:12px">🔎 Buscar y editar dentro del HTML</label>
+    <div class="editor">
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn" id="bUndo" disabled title="Deshacer cambio en HTML">↩ Deshacer</button>
+        <button class="btn" id="bRedo" disabled title="Rehacer cambio en HTML">↪ Rehacer</button>
+      </div>
+      <div class="row">
+        <input type="text" id="buscar" placeholder="Buscar texto, etiqueta, id, clase o selector…" style="flex:2 1 220px">
+        <input type="number" id="irLinea" min="1" placeholder="Línea" style="flex:0 1 90px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label style="display:flex;align-items:center;gap:5px;margin:0"><input type="checkbox" id="buscarRegex"> Regex</label>
+        <label style="display:flex;align-items:center;gap:5px;margin:0"><input type="checkbox" id="buscarExacto"> Coincidir mayúsculas</label>
+        <span class="coins" id="coinsInfo" style="flex:1">0 coincidencias</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="bAnterior">↑ Anterior</button>
+        <button class="btn" id="bSiguiente">↓ Siguiente</button>
+        <button class="btn" id="bIrLinea">↪ Ir a línea</button>
+      </div>
+      <div class="coinc" id="coincList"></div>
+      <div class="reemplazo">
+        <input type="text" id="reemplazarCon" placeholder="Reemplazar por… (vacío = crear fragmento nuevo abajo)">
+        <div class="row">
+          <button class="btn" id="bReemplazarTodos" style="flex:1 1 100%">🔁 Reemplazar todos</button>
+          <button class="btn" id="bReemplazarUno" style="flex:1 1 100%">✏️ Reemplazar seleccionado</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn" id="bCrearFragmento" style="flex:1 1 100%">➕ Crear fragmento nuevo (antes del &lt;/body&gt;)</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input type="text" id="nombreFragmento" placeholder="Nombre del fragmento guardado…" style="flex:1 1 160px">
+          <button class="btn" id="bGuardarFragmento">💾 Guardar fragmento</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <select id="fragmentosGuardados" style="flex:1 1 180px"><option value="">Fragmentos guardados…</option></select>
+          <button class="btn" id="bInsertarFragmento">＋ Insertar seleccionado</button>
+          <button class="btn peligro" id="bEliminarFragmento">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="bPrev">👀 Vista previa (con tu paleta)</button>
+    </div>
+  </div>
+</div>
+
+<div class="card hidden" id="c3">
+  <h2>3 · Datos del proyecto y Versionado</h2>
+  <div class="d">Control de versiones, PWA y validaciones previas.</div>
+
+  <label>Nombre de la app / cliente</label>
+  <input type="text" id="fName" placeholder="Bar El Ejemplo">
+  <div class="row">
+    <div style="flex:1 1 170px">
+      <label>Repositorio fijo en GitHub (no cambia al actualizar)</label>
+      <input type="text" id="fRepoSlug" placeholder="bar-el-ejemplo">
+    </div>
+    <div style="flex:1 1 170px">
+      <label>Application ID / Package ID (Android)</label>
+      <input type="text" id="fPackageId" placeholder="com.lafabricapp.barelejemplo">
+    </div>
+  </div>
+  <div class="row">
+    <div style="flex:1 1 110px">
+      <label>Versión (SemVer)</label>
+      <input type="text" id="fVersion" placeholder="v1.0.0" value="v1.0.0">
+    </div>
+    <div style="flex:1 1 110px">
+      <label>versionCode (Android)</label>
+      <input type="number" id="fVersionCode" min="1" step="1" value="1">
+    </div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button type="button" class="btn" id="bSubirVersion" style="flex:1 1 auto">⬆️ Preparar actualización (+1 versionCode y SemVer)</button>
+    <button type="button" class="btn" id="bAbrirPriv" style="flex:1 1 auto">🛡️ Privacidad y Seguridad</button>
+  </div>
+  <div class="ult" id="infoRepoFijo">Repo fijo: — · Package ID: — · versionCode: 1</div>
+  <label>Nota de cambio (Changelog)</label>
+  <input type="text" id="fChangelog" placeholder="Ej: Lanzamiento inicial, ajuste de precios y menú…">
+  <label>Entrega</label>
+  <select id="fType">
+    <option value="web">Sitio web (URL pública)</option>
+    <option value="pwa">PWA (web + instalable)</option>
+    <option value="apk">APK Android</option>
+  </select>
+  <label>Destino de distribución Android</label>
+  <select id="fDistribucion">
+    <option value="prueba" selected>APK de prueba · Debug sin firma</option>
+    <option value="externa">Distribución externa · APK Release firmada</option>
+    <option value="google-play">Google Play · AAB Release firmado</option>
+  </select>
+  <div class="aviso">La APK de prueba puede generarse sin firma. Para distribuirla fuera de LaFabricApp o subirla a Google Play se necesita una firma Release.</div>
+
+  <div id="cajaPwa" class="editor hidden" style="margin-top:10px">
+    <div style="font-size:13.5px;font-weight:600;margin-bottom:4px">📲 Generador de Manifest e Íconos PWA</div>
+    <div class="d" style="margin-bottom:8px">Configurá los metadatos instalables y generá el manifest.json + íconos 192x192 y 512x512.</div>
+    <div class="row">
+      <div style="flex:1 1 140px">
+        <label>Nombre corto (Short name)</label>
+        <input type="text" id="pwaShortName" placeholder="El Ejemplo" maxlength="24">
+      </div>
+      <div style="flex:1 1 140px">
+        <label>Modo de pantalla</label>
+        <select id="pwaDisplay">
+          <option value="standalone" selected>Standalone (App)</option>
+          <option value="fullscreen">Fullscreen</option>
+          <option value="minimal-ui">Minimal UI</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div style="flex:1 1 120px">
+        <label>Orientación</label>
+        <select id="pwaOrientation">
+          <option value="any" selected>Cualquiera</option>
+          <option value="portrait">Vertical (Portrait)</option>
+          <option value="landscape">Horizontal (Landscape)</option>
+        </select>
+      </div>
+      <div style="flex:1 1 95px">
+        <label>Color tema</label>
+        <input type="color" id="pwaThemeColor" value="#8b5cf6">
+      </div>
+      <div style="flex:1 1 95px">
+        <label>Color fondo</label>
+        <input type="color" id="pwaBgColor" value="#0d1117">
+      </div>
+    </div>
+    <label>Descripción corta de la PWA</label>
+    <input type="text" id="pwaDesc" placeholder="Aplicación oficial del negocio">
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bGenManifest" style="flex:1 1 auto">⚙️ Generar manifest + íconos PWA</button>
+      <button class="btn" id="bDlManifest" style="flex:1 1 auto">⬇ Descargar manifest.json</button>
+    </div>
+    <div id="pwaPrevWrap" class="ult hidden"></div>
+  </div>
+
+  <div class="note">Al terminar la compilación, LaFabricApp intentará descargar el APK automáticamente desde el servidor. Si Android bloquea la descarga, quedará disponible el botón de respaldo.</div>
+  <label>Logo (1024x1024 automático para Web, PWA y APK)</label>
+  <input type="file" id="fLogo" accept="image/*">
+  <img id="logoPrev" alt="logo">
+  <div class="row" style="margin-top:14px">
+    <button class="btn pri" id="bBuild">Generar y construir</button>
+    <button class="btn peligro hidden" id="bCancel">✕ Cancelar</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="bLimpiar">🧹 Limpiar para crear otro</button>
+  </div>
+  <div class="log hidden" id="log"></div>
+  <div id="progWrap" class="hidden" style="margin-top:10px">
+    <div style="height:6px;background:#0a0f14;border-radius:999px;overflow:hidden;border:1px solid var(--border)">
+      <div id="progBar" style="height:100%;width:0;background:var(--ac);transition:width .4s"></div>
+    </div>
+    <div class="ult" id="progTxt">Preparando…</div>
+  </div>
+  <div class="acts hidden" id="acts">
+    <div id="apkDownloadMsg" class="ult hidden" style="grid-column:1/-1;text-align:center">Preparando la descarga automática…</div>
+    <a class="btn pri hidden" id="aApk" href="#">⬇ Descargar APK</a>
+    <a class="btn hidden" id="aSite" href="#" target="_blank" rel="noopener">🌐 Abrir sitio web</a>
+    <a class="btn hidden" id="aPwa" href="#" target="_blank" rel="noopener">📲 Abrir PWA</a>
+    <button class="btn hidden" id="bDlSite">⬇ Descargar sitio (HTML)</button>
+    <button class="btn hidden" id="bCopySite">🔗 Copiar URL del sitio</button>
+    <a class="btn hidden" id="aRepo" href="#" target="_blank" rel="noopener">📁 Repositorio</a>
+    <a class="btn hidden" id="aPvLive" href="#">👀 Vista previa del sitio</a>
+    <div id="qrWrap" class="hidden"><canvas id="qrCanvas" width="180" height="180"></canvas></div>
+  </div>
+  <div class="ult" id="ultBuild"></div>
+</div>
+
+<div class="card hidden" id="c4">
+  <h2>📁 Mis creaciones y Mantenimiento</h2>
+  <div class="d">Historial con filtros, enlaces a repositorios y salud del servidor.</div>
+  <div class="row" style="margin-bottom:10px">
+    <input type="text" id="histFiltroTexto" placeholder="🔎 Filtrar por cliente, versión o nota…" style="flex:2 1 180px">
+    <select id="histFiltroTipo" style="flex:1 1 110px">
+      <option value="all" selected>Todos</option>
+      <option value="web">Web</option>
+      <option value="pwa">PWA</option>
+      <option value="apk">APK</option>
+    </select>
+  </div>
+  <div id="histList"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="bHealthCheck" style="flex:1 1 auto">🩺 Verificar servidor</button>
+    <button class="btn peligro" id="bHistClear" style="flex:1 1 auto">Vaciar historial</button>
+  </div>
+  <div class="ult" id="maintInfo"></div>
+</div>
+
+<div class="card" id="cRepos">
+  <h2>🗂 Administrar repositorios <span class="pill" id="repoEstado">Sin conectar</span></h2>
+  <div class="d">Editá el repositorio de LaFabricApp o cualquiera de tus proyectos sin entrar a GitHub. Hay dos modos: guardado directo con copia de seguridad, o rama de revisión para probar antes de fusionar.</div>
+  <div class="row"><select id="repoSelect" style="flex:2 1 220px"><option value="">Cargando repositorios…</option></select><button class="btn" id="bRepoRefresh" style="flex:1 1 130px">↻ Actualizar lista</button></div>
+  <div class="repo-admin-grid">
+    <div class="row"><input type="text" id="repoPath" value="server.js" placeholder="Ruta: server.js, public/index.html o .github/workflows/build.yml" style="flex:2 1 260px"><button class="btn" id="bRepoLoadFile">📥 Cargar archivo</button></div>
+    <div class="row"><select id="repoMode" style="flex:1 1 220px"><option value="direct">Modo 1 · Guardar directo en la rama principal (con backup)</option><option value="review">Modo 2 · Rama de revisión (probar y fusionar después)</option></select><input type="text" id="repoBranch" placeholder="Nombre de rama de revisión" style="flex:1 1 220px"></div>
+    <div class="row"><input type="text" id="repoSearch" placeholder="🔎 Buscar texto, regex o selector…" style="flex:2 1 220px"><input type="text" id="repoReplace" placeholder="Reemplazar por…" style="flex:2 1 220px"><button class="btn" id="bRepoFind">Buscar</button><button class="btn" id="bRepoReplace">Reemplazar todos</button></div>
+    <div id="repoMatches" class="repo-status">Todavía no hay búsqueda.</div>
+    <div class="repo-tabs"><button class="btn sel" id="bRepoCodeTab">Código</button><button class="btn" id="bRepoVisualTab">Editor visual</button><button class="btn" id="bRepoHistory">Historial</button></div>
+    <textarea id="repoEditor" class="repo-editor" spellcheck="false" placeholder="Cargá un archivo del repositorio…"></textarea>
+    <div id="repoVisual" class="repo-visual hidden" contenteditable="true"></div>
+    <div class="row"><input type="text" id="repoCommitMsg" value="Actualización desde LaFabricApp" placeholder="Mensaje del commit" style="flex:2 1 220px"><button class="btn" id="bRepoValidate">✓ Validar</button><button class="btn pri" id="bRepoSaveAdvanced">💾 Guardar cambios</button></div>
+    <div class="row"><button class="btn" id="bRepoMerge">🔀 Fusionar rama de revisión</button><button class="btn" id="bRepoDeploy">↻ Consultar deploy/Actions</button><button class="btn peligro" id="bRepoDelete">🗑 Eliminar repositorio</button></div>
+    <div class="repo-status" id="repoAdvancedStatus">Seleccioná un repositorio y cargá un archivo.</div>
+    <div id="repoInfo" class="ult"></div><div class="row" style="margin-top:8px"><button class="btn" id="bRepoTree">📂 Ver archivos y carpetas</button><button class="btn" id="bRepoDeleteFile">🗑 Borrar archivo</button><label class="btn" style="margin:0;cursor:pointer">⬆ Reemplazar/subir archivo<input type="file" id="repoUploadFile" style="display:none"></label></div><div id="repoTree" class="repo-tree">Seleccioná un repositorio para ver sus archivos.</div>
+  </div>
+  <div class="note">Modo directo: crea una copia en .lafabricapp/backups antes de guardar y valida JavaScript/JSON. Modo revisión: crea una rama; al fusionarla, Render detectará el commit si el deploy automático está habilitado.</div>
+</div>
+
+<div class="modal-priv" id="modalPriv" role="dialog" aria-modal="true" aria-labelledby="titPriv">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h2 id="titPriv" style="font-size:16px">🛡️ Privacidad y Seguridad para repos</h2>
+      <button type="button" class="btn pvx" id="bCerrarPriv">✕</button>
+    </div>
+    <div class="d" style="margin-bottom:10px">
+      Configurá el bloque de protección del HTML y el comportamiento del repositorio. Dejá repo privado desactivado si usás GitHub Pages gratuito o querés ahorrar minutos de cuota privada en pruebas.
+    </div>
+
+    <label class="chk-row">
+      <input type="checkbox" id="privInyectarRepo" checked>
+      <span><strong>Inyectar bloque de seguridad en el HTML al construir</strong> (se agrega antes de <code>&lt;/body&gt;</code> si aún no está presente)</span>
+    </label>
+    <label class="chk-row">
+      <input type="checkbox" id="privHeaders" checked>
+      <span>Encabezados <code>nosniff</code> y <code>referrer: no-referrer</code></span>
+    </label>
+    <label class="chk-row">
+      <input type="checkbox" id="privBloquearEval" checked>
+      <span>Bloquear <code>eval()</code> y <code>new Function()</code> en ejecución dinámica</span>
+    </label>
+    <label class="chk-row">
+      <input type="checkbox" id="privEnlacesSeguros" checked>
+      <span>Forzar <code>rel="noopener noreferrer"</code> en enlaces <code>http(s)</code> y exponer <code>lfSafeText()</code></span>
+    </label>
+    <label class="chk-row">
+      <input type="checkbox" id="privRepoPrivado">
+      <span>Solicitar repositorio privado al servidor (<code>privateRepo: true</code> en <code>/api/build</code>)</span>
+    </label>
+
+    <label style="margin-top:10px">Vista previa del bloque que se inyectará</label>
+    <textarea id="privPreviewCode" readonly style="min-height:130px"></textarea>
+
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn" id="bInsertarPrivEditor">➕ Insertar en el HTML del editor ahora</button>
+      <button type="button" class="btn pri" id="bGuardarPriv">✓ Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<footer>LaFabricApp · mate&code 🧉</footer>
+
+<div id="pv">
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+    <span class="tit" style="flex:1;font-size:15px" id="pvTit">Vista previa</span>
+    <button class="btn pvx" id="bPvClose">✕ Cerrar</button>
+  </div>
+  <iframe id="pvFrame" sandbox="allow-scripts"></iframe>
+</div>
+<script>
+// ===== CONFIGURACIÓN FIJA =====
+const API_FIJA = 'https://lafabricapp-1-0.onrender.com';
+const TOKEN_FIJO = '';
+// ================================
+const API = localStorage.getItem('api_base') || API_FIJA;
+const $ = id => document.getElementById(id);
+let state = {}, poll = null, ctl = null;
+let zipAssets = {};
+let extraAssets = {};
+let firmaAssets = {};
+let zipFirmaAssets = {};
+let firmaActiva = false;
+
+// ---- ventanas propias de LaFabricApp ----
+let modalResolver = null;
+function cerrarModalApp(resultado) {
+  const m = $('modalApp');
+  if (!m) return;
+  m.classList.remove('abre');
+  const r = modalResolver; modalResolver = null;
+  if (r) r(resultado);
+}
+function modalApp(titulo, mensaje, opciones) {
+  opciones = opciones || {};
+  return new Promise(resolve => {
+    modalResolver = resolve;
+    $('modalAppTit').textContent = titulo || 'LaFabricApp';
+    $('modalAppMsg').textContent = mensaje || '';
+    $('modalAppAceptar').textContent = opciones.aceptar || 'Aceptar';
+    $('modalAppCancelar').textContent = opciones.cancelar || 'Cancelar';
+    $('modalAppCancelar').classList.toggle('hidden', opciones.cancelar === false);
+    $('modalAppAceptar').classList.toggle('peligro', !!opciones.peligro);
+    $('modalAppDato').classList.toggle('hidden', !opciones.dato);
+    $('modalAppDatoTxt').textContent = opciones.dato || '';
+    $('modalAppCampoWrap').classList.toggle('hidden', !opciones.confirmarTexto);
+    $('modalAppCampo').value = '';
+    $('modalAppCampo').placeholder = opciones.confirmarTexto ? 'Escribí el texto exacto' : '';
+    $('modalAppCampoLabel').textContent = opciones.confirmarTexto ? 'Escribí exactamente el nombre para confirmar' : 'Confirmación';
+    $('modalAppAceptar').disabled = false;
+    $('modalApp').classList.add('abre');
+    setTimeout(() => (opciones.confirmarTexto ? $('modalAppCampo') : $('modalAppAceptar')).focus(), 20);
+  });
+}
+$('modalAppCancelar').onclick = () => cerrarModalApp(false);
+$('modalAppAceptar').onclick = () => {
+  const esperado = $('modalAppCampoWrap').classList.contains('hidden') ? null : $('modalAppDatoTxt').textContent;
+  if (esperado !== null && $('modalAppCampo').value !== esperado) {
+    toast('El texto no coincide. La acción fue cancelada.', 'wa');
+    return;
+  }
+  cerrarModalApp(true);
+};
+$('modalAppCopiar').onclick = async () => {
+  const txt = $('modalAppDatoTxt').textContent;
+  try { await navigator.clipboard.writeText(txt); toast('Texto copiado', 'ok'); }
+  catch (e) { toast('No se pudo copiar automáticamente; mantené pulsado el texto para seleccionarlo.', 'wa'); }
+};
+async function confirmarApp(mensaje, opciones) { return modalApp('Confirmar acción', mensaje, opciones); }
+async function pedirConfirmacionTexto(titulo, mensaje, texto) { return modalApp(titulo, mensaje, { dato:texto, confirmarTexto:true, aceptar:'Eliminar', peligro:true }); }
+
+// ---- toast y utilidades ----
+function toast(msg, tipo) {
+  const t = $('toast'); t.textContent = msg;
+  t.className = 'on' + (tipo ? ' ' + tipo : '');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.className = '', 2600);
+}
+function log(msg, cls) {
+  const el = $('log'); el.classList.remove('hidden');
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  el.appendChild(line); el.scrollTop = el.scrollHeight;
+}
+function slugify(s) {
+  return (s || 'app').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'app';
+}
+function tiempoRel(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return 'hace ' + s + 's';
+  if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+  if (s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h';
+  return 'hace ' + Math.floor(s / 86400) + ' d';
+}
+function bytesTxt(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(2) + ' MB';
+}
+
+// ---- estado offline ----
+function actualizarOnline() {
+  const off = !navigator.onLine;
+  $('bannerOff').classList.toggle('on', off);
+  if (!off && window._pendingBuild) {
+    toast('Reconectado. Reintentando build pendiente…', 'ok');
+    const body = window._pendingBuild; window._pendingBuild = null;
+    if (body) { $('bBuild').click(); }
+  }
+}
+window.addEventListener('online', actualizarOnline);
+window.addEventListener('offline', actualizarOnline);
+actualizarOnline();
+
+// ---- API con seguridad, timeout y reintento ante cold-start ----
+function validarUrlSegura(rawUrl) {
+  if (!rawUrl) return '';
+  try {
+    const u = new URL(rawUrl, location.origin);
+    if (u.protocol === 'https:' || (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'))) {
+      return u.href;
+    }
+  } catch (e) {}
+  return '';
+}
+function obtenerToken() {
+  return sessionStorage.getItem('api_token') || localStorage.getItem('api_token') || '';
+}
+function obtenerPatGuardado() {
+  return sessionStorage.getItem('gh_pat') || localStorage.getItem('gh_pat') || '';
+}
+function guardarTokenSeguro(apiTok, patTok) {
+  if (apiTok) {
+    sessionStorage.setItem('api_token', apiTok);
+    localStorage.setItem('api_token', apiTok);
+    localStorage.setItem('lf_token_ts', String(Date.now()));
+  }
+  if (patTok !== undefined) {
+    if (patTok) {
+      sessionStorage.setItem('gh_pat', patTok);
+      localStorage.setItem('gh_pat', patTok);
+    } else {
+      sessionStorage.removeItem('gh_pat');
+      localStorage.removeItem('gh_pat');
+    }
+  }
+}
+function limpiarCredenciales() {
+  sessionStorage.removeItem('api_token');
+  sessionStorage.removeItem('gh_pat');
+  localStorage.removeItem('api_token');
+  localStorage.removeItem('gh_pat');
+  localStorage.removeItem('lf_token_ts');
+}
+async function fetchConTimeout(url, opts, ms) {
+  const ac = new AbortController();
+  const extSignal = opts && opts.signal;
+  if (extSignal) {
+    if (extSignal.aborted) ac.abort();
+    else extSignal.addEventListener('abort', () => ac.abort(), { once: true });
+  }
+  const timer = setTimeout(() => ac.abort(), ms || 25000);
+  try {
+    return await fetch(url, Object.assign({}, opts, { signal: ac.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function api(path, opts, intentos) {
+  opts = opts || {};
+  intentos = intentos == null ? 3 : intentos;
+  const tok = obtenerToken();
+  opts.headers = Object.assign({}, opts.headers, tok ? { Authorization: 'Bearer ' + tok } : {});
+  let r;
+  try {
+    r = await fetchConTimeout(API + path, opts, 25000);
+  } catch (e) {
+    if (e && e.name === 'AbortError' && opts.signal && opts.signal.aborted) throw e;
+    if (intentos > 0) {
+      await new Promise(res => setTimeout(res, 2500));
+      return api(path, opts, intentos - 1);
+    }
+    throw new Error('No se pudo contactar al servidor (' + API + '). Si Render estaba suspendido, esperá 30–60s y reintentá.');
+  }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && !opts._reintento) {
+    const pat = (TOKEN_FIJO && TOKEN_FIJO.indexOf('PEGÁ') !== 0) ? TOKEN_FIJO : obtenerPatGuardado();
+    if (pat) {
+      try { await conectarToken(pat); opts._reintento = true; return api(path, opts, intentos); } catch (e) {}
+    }
+  }
+  if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
+  return d;
+}
+async function descargarArchivoProtegido(path, filename) {
+  const tok = obtenerToken();
+  if (window.Capacitor) {
+    const sep = path.indexOf('?') >= 0 ? '&' : '?';
+    const urlSistema = API + path + sep + 'token=' + encodeURIComponent(tok);
+    window.open(urlSistema, '_system');
+    return;
+  }
+  const r = await fetchConTimeout(API + path, { headers: tok ? { Authorization: 'Bearer ' + tok } : {} }, 60000);
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(d.error || ('Error descargando el archivo (' + r.status + ').'));
+  }
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename || 'apk.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function checkServerHealth() {
+  const pillSrv = $('pillSrv');
+  if (!pillSrv) return false;
+  pillSrv.innerHTML = 'Render: <span class="spinner"></span>';
+  const t0 = performance.now();
+  try {
+    const r = await fetchConTimeout(API + '/api/state', { method: 'GET' }, 15000);
+    const ms = Math.round(performance.now() - t0);
+    if (r.ok || r.status === 401) {
+      pillSrv.textContent = 'Render: OK (' + ms + 'ms)';
+      pillSrv.classList.add('on');
+      pillSrv.classList.remove('err');
+      if ($('maintInfo')) $('maintInfo').textContent = 'Servidor activo (' + API + ') · Latencia: ' + ms + ' ms';
+      return true;
+    }
+    throw new Error('HTTP ' + r.status);
+  } catch (e) {
+    pillSrv.textContent = 'Render: caído';
+    pillSrv.classList.remove('on');
+    pillSrv.classList.add('err');
+    if ($('maintInfo')) $('maintInfo').textContent = 'Servidor sin respuesta. Puede estar iniciando en Render.';
+    return false;
+  }
+}
+async function refresh() {
+  let errConex = false;
+  const pill = $('pillGh');
+  pill.innerHTML = 'GitHub: <span class="spinner"></span>';
+  checkServerHealth();
+  try { state = await api('/api/state'); } catch (e) { state = {}; errConex = true; }
+  if (errConex) {
+    pill.textContent = 'GitHub: sin conexión';
+    pill.classList.remove('on'); pill.classList.add('err');
+  } else {
+    pill.textContent = 'GitHub: ' + (state.github ? state.login : 'no');
+    pill.classList.toggle('on', !!state.github);
+    pill.classList.remove('err');
+  }
+  ['c2','c3','c4'].forEach(i => $(i).classList.toggle('hidden', !state.github));
+  $('cRepos').classList.remove('hidden');
+  $('bLogout').classList.toggle('hidden', !state.github);
+  $('repoEstado').textContent = state.github ? 'GitHub conectado' : 'Ingresá token';
+  $('repoEstado').classList.toggle('on', !!state.github);
+  renderHist();
+  if (state.github) {
+    cargarRepositorios();
+  } else {
+    $('repoSelect').innerHTML = '<option value="">Ingresá un token para listar repositorios…</option>';
+    $('repoInfo').textContent = 'Primero ingresá un token con permisos repo, workflow y delete_repo.';
+  }
+}
+$('bIrRepos').onclick = () => {
+  $('cRepos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!state.github) toast('Primero conectá GitHub para listar repositorios.', 'wa');
+};
+let reposCache = [], repoCurrent = null, repoCurrentSha = '', repoCurrentBranch = 'main', repoSearchMatches = [];
+function repoSeleccionado(){ const full=$('repoSelect').value; return reposCache.find(r=>r.fullName===full)||null; }
+function repoParts(){ const x=repoSeleccionado(); return x ? x.fullName.split('/') : []; }
+function repoStatus(t,cls){ $('repoAdvancedStatus').textContent=t; $('repoAdvancedStatus').className='repo-status'+(cls?' '+cls:''); }
+async function cargarRepositorios(){
+  if(!$('repoSelect')) return; $('repoSelect').innerHTML='<option value="">Cargando repositorios…</option>';
+  try{ const d=await api('/api/repos'); reposCache=d.repos||[]; $('repoSelect').innerHTML='<option value="">Seleccioná un repositorio…</option>'+reposCache.map(r=>'<option value="'+escaparHtml(r.fullName)+'">'+escaparHtml(r.fullName)+(r.private?' · privado':'')+'</option>').join(''); $('repoInfo').textContent=reposCache.length+' repositorio(s) disponible(s).'; }
+  catch(e){ reposCache=[]; $('repoSelect').innerHTML='<option value="">No se pudo cargar</option>'; repoStatus(e.message,'err'); }
+}
+async function cargarRepoArchivo(){
+  const item=repoSeleccionado(), path=($('repoPath').value||'').trim(); if(!item||!path) return toast('Seleccioná repo y ruta de archivo.','err');
+  const [o,r]=item.fullName.split('/'); const branch=($('repoMode').value==='review'?$('repoBranch').value:item.defaultBranch||'main').trim();
+  try{ const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file?path='+encodeURIComponent(path)+'&ref='+encodeURIComponent(branch)); repoCurrent=d.content||''; repoCurrentSha=d.sha||''; repoCurrentBranch=branch; $('repoEditor').value=repoCurrent; $('repoVisual').innerHTML=/\.html?$/i.test(path)?repoCurrent.replace(/<script[\s\S]*?<\/script>/gi,''):('<pre>'+escaparHtml(repoCurrent)+'</pre>'); repoStatus('Cargado '+path+' en rama '+branch+' · SHA '+repoCurrentSha.slice(0,8),'ok'); $('bRepoCodeTab').click(); }
+  catch(e){ repoStatus('No se pudo cargar: '+e.message,'err'); }
+}
+function repoVisualToCode(){ if(!$('repoVisual').classList.contains('hidden') && /\.html?$/i.test($('repoPath').value)) $('repoEditor').value='<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"></head>\n<body>'+$('repoVisual').innerHTML+'\n</body></html>'; }
+function buscarRepo(){ const q=$('repoSearch').value; const code=$('repoEditor').value; if(!q)return toast('Escribí algo para buscar.','err'); let re; try{re=new RegExp(q,'gim');}catch(e){return toast('Regex inválida: '+e.message,'err');} repoSearchMatches=[]; let m; while((m=re.exec(code))&&repoSearchMatches.length<300){repoSearchMatches.push({index:m.index,text:m[0],line:code.slice(0,m.index).split('\n').length}); if(!m[0]) re.lastIndex++;} $('repoMatches').innerHTML=repoSearchMatches.length?repoSearchMatches.map((x,i)=>'<div class="repo-match" data-i="'+i+'">Línea '+x.line+': '+escaparHtml(x.text)+'</div>').join(''):'Sin coincidencias.'; document.querySelectorAll('.repo-match').forEach(el=>el.onclick=()=>{const x=repoSearchMatches[+el.dataset.i];$('repoEditor').focus();$('repoEditor').setSelectionRange(x.index,x.index+x.text.length);}); }
+function reemplazarRepo(){ const q=$('repoSearch').value, rep=$('repoReplace').value, code=$('repoEditor').value; if(!q)return toast('Escribí algo para buscar.','err'); try{ const n=(code.match(new RegExp(q,'gim'))||[]).length; $('repoEditor').value=code.replace(new RegExp(q,'gim'),rep); repoVisualToCode(); repoStatus('Reemplazos realizados: '+n,'ok'); buscarRepo(); }catch(e){toast('Regex inválida: '+e.message,'err');} }
+async function validarRepo(){ const [o,r]=repoParts(), path=$('repoPath').value.trim(); if(!o||!path){toast('Seleccioná repo y ruta.','err');return false;} try{const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content:$('repoEditor').value})}); repoStatus(d.message||'Validación correcta ✓','ok'); return true;}catch(e){repoStatus('Validación fallida: '+e.message,'err'); return false;} }
+async function guardarRepoAvanzado(){
+  repoVisualToCode(); const item=repoSeleccionado(), path=$('repoPath').value.trim(), mode=$('repoMode').value; if(!item||!path)return toast('Seleccioná repo y ruta.','err'); const [o,r]=item.fullName.split('/');
+  try{if(!await validarRepo()) return; const branch=mode==='review'?($('repoBranch').value.trim()||('lafabricapp-revision-'+Date.now())):(item.defaultBranch||'main'); if(mode==='review'&&!$('repoBranch').value.trim())$('repoBranch').value=branch; const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,path,content:$('repoEditor').value,branch,baseBranch:item.defaultBranch||'main',message:$('repoCommitMsg').value||'Actualización desde LaFabricApp',backup:true})}); repoCurrentBranch=d.branch||branch; repoStatus((mode==='direct'?'Guardado directo con backup. ':'Rama creada/actualizada. ')+(d.commit||'')+'\n'+(d.backupPath?'Backup: '+d.backupPath:''),'ok'); toast(mode==='direct'?'Cambios guardados ✓':'Cambios guardados en rama ✓','ok');}catch(e){repoStatus('No se guardó: '+e.message,'err');}
+}
+async function fusionarRepo(){ const item=repoSeleccionado(), branch=$('repoBranch').value.trim(); if(!item||!branch)return toast('Seleccioná repo y rama de revisión.','err'); const [o,r]=item.fullName.split('/'); try{const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/merge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({head:branch,base:item.defaultBranch||'main',title:$('repoCommitMsg').value||'Fusionar cambios desde LaFabricApp'})}); repoStatus('Rama fusionada. Render/Actions debería iniciar el deploy automáticamente.\n'+JSON.stringify(d),'ok'); toast('Cambios fusionados ✓','ok');}catch(e){repoStatus('No se pudo fusionar: '+e.message,'err');}}
+async function historialRepo(){const item=repoSeleccionado(),path=$('repoPath').value.trim();if(!item)return;const [o,r]=item.fullName.split('/');try{const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/history?path='+encodeURIComponent(path));$('repoMatches').innerHTML=(d.commits||[]).map(x=>'<div class="repo-match">'+escaparHtml(x.sha.slice(0,8)+' · '+x.message+' · '+x.date)+'</div>').join('')||'Sin historial.';}catch(e){toast(e.message,'err');}}
+async function consultarRepoDeploy(){const item=repoSeleccionado();if(!item)return;const d=await api('/api/runs?repo='+encodeURIComponent(item.fullName));repoStatus(d.none?'No hay ejecución reciente.':'Actions: '+(d.status||'')+' · '+(d.conclusion||'en curso')+(d.html_url?'\n'+d.html_url:''),'ok');}
+async function eliminarRepositorioSeleccionado(){const item=repoSeleccionado();if(!item)return toast('Seleccioná un repositorio.','err');const confirmado=await pedirConfirmacionTexto('Eliminar repositorio','Esta acción es permanente. Escribí el nombre exacto para continuar.',item.fullName);if(!confirmado)return;const [o,r]=item.fullName.split('/');try{await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r),{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:item.fullName})});await cargarRepositorios();toast('Repositorio eliminado ✓','ok');}catch(e){toast('No se pudo eliminar: '+e.message,'err');}}
+$('bRepoRefresh').onclick=cargarRepositorios; $('bRepoLoadFile').onclick=cargarRepoArchivo; $('bRepoSaveAdvanced').onclick=guardarRepoAvanzado; $('bRepoValidate').onclick=validarRepo; $('bRepoFind').onclick=buscarRepo; $('bRepoReplace').onclick=reemplazarRepo; $('bRepoHistory').onclick=historialRepo; $('bRepoMerge').onclick=fusionarRepo; $('bRepoDeploy').onclick=consultarRepoDeploy; $('bRepoDelete').onclick=eliminarRepositorioSeleccionado;
+$('bRepoCodeTab').onclick=()=>{$('repoEditor').classList.remove('hidden');$('repoVisual').classList.add('hidden');}; $('bRepoVisualTab').onclick=()=>{repoVisualToCode();$('repoVisual').classList.remove('hidden');$('repoEditor').classList.add('hidden');$('repoVisual').innerHTML=/\.html?$/i.test($('repoPath').value)?$('repoEditor').value.replace(/<script[\s\S]*?<\/script>/gi,''):('<pre>'+escaparHtml($('repoEditor').value)+'</pre>');};
+$('repoMode').onchange=()=>{$('repoBranch').placeholder=$('repoMode').value==='review'?'Ej: revision-server-1':'No se usa en modo directo';}; $('repoSelect').onchange=()=>{const x=repoSeleccionado();if(x)repoStatus(x.fullName+' · rama principal: '+(x.defaultBranch||'main'));};
+async function cargarArbolRepo(){
+  const item=repoSeleccionado(); if(!item)return toast('Seleccioná un repositorio.','err'); const [o,r]=item.fullName.split('/');
+  try{const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/tree?ref='+encodeURIComponent(item.defaultBranch||'main')); const rows=d.entries||[]; $('repoTree').innerHTML=rows.map(x=>'<div class="repo-tree-item '+(x.type==='tree'?'repo-tree-dir':'repo-tree-file')+'" data-path="'+escaparHtml(x.path)+'" data-type="'+x.type+'">'+(x.type==='tree'?'📁':'📄')+' '+escaparHtml(x.path)+'<span class="repo-tree-size">'+(x.size?bytesTxt(x.size):'')+'</span></div>').join('')||'Repositorio vacío.'; document.querySelectorAll('.repo-tree-item').forEach(el=>el.onclick=()=>{if(el.dataset.type==='blob'){$('repoPath').value=el.dataset.path;cargarRepoArchivo();}}); }catch(e){$('repoTree').textContent='No se pudo leer el árbol: '+e.message;}}
+async function borrarArchivoRepo(){const item=repoSeleccionado(), path=$('repoPath').value.trim();if(!item||!path)return toast('Seleccioná repo y archivo.','err');if(!await pedirConfirmacionTexto('Borrar archivo','Se eliminará el archivo de GitHub. Escribí la ruta exacta para confirmar.',path))return;const [o,r]=item.fullName.split('/');try{const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/file',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,branch:item.defaultBranch||'main',message:'Eliminar '+path+' desde LaFabricApp'})});repoStatus('Archivo eliminado: '+path+'\nCommit: '+(d.commit||''),'ok');cargarArbolRepo();}catch(e){repoStatus('No se pudo borrar: '+e.message,'err');}}
+async function subirArchivoRepo(f){const item=repoSeleccionado();if(!item||!f)return;const path=prompt('Ruta destino dentro del repositorio:',f.name);if(!path)return;const reader=new FileReader();reader.onload=async()=>{try{const [o,r]=item.fullName.split('/');const raw=String(reader.result).split(',')[1]||'';const d=await api('/api/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r)+'/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,contentBase64:raw,branch:item.defaultBranch||'main',message:'Reemplazar '+path+' desde LaFabricApp'})});$('repoPath').value=path;repoStatus('Archivo subido/reemplazado: '+path+'\nCommit: '+(d.commit||''),'ok');cargarArbolRepo();}catch(e){repoStatus('No se pudo subir: '+e.message,'err');}};reader.readAsDataURL(f);}
+$('bRepoTree').onclick=cargarArbolRepo; $('bRepoDeleteFile').onclick=borrarArchivoRepo; $('repoUploadFile').onchange=e=>subirArchivoRepo(e.target.files&&e.target.files[0]);
+async function conectarToken(t) {
+  if (!t || t.length < 10) throw new Error('Token inválido o demasiado corto.');
+  const r = await api('/api/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) });
+  guardarTokenSeguro(r.token || r.api_token || t, t);
+  await refresh();
+  return r.login;
+}
+
+// ---- Conexión mediante token de GitHub ----
+$('bPat').onclick = async () => {
+  try {
+    const val = $('pat').value.trim();
+    const login = await conectarToken(val);
+    $('pat').value = '';
+    toast('Conectado como ' + login + ' ✓', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+};
+$('bLogout').onclick = async () => {
+  if (!await confirmarApp('Se borrarán las credenciales locales de esta aplicación.')) return;
+  limpiarCredenciales();
+  toast('Desconectado', 'ok');
+  refresh();
+};
+
+// ---- firma de APK opcional ----
+function actualizarUiFirma() {
+  const btn = $('bToggleFirma');
+  const caja = $('cajaFirma');
+  if (!btn || !caja) return;
+  caja.classList.toggle('hidden', !firmaActiva);
+  btn.textContent = firmaActiva
+    ? '🔐 Firma de APK: Activada (tocar para desactivar)'
+    : '🔓 Firma de APK: Opcional (desactivada)';
+  btn.classList.toggle('pri', firmaActiva);
+}
+if ($('bToggleFirma')) {
+  $('bToggleFirma').onclick = () => {
+    firmaActiva = !firmaActiva;
+    actualizarUiFirma();
+    guardarForm();
+  };
+}
+
+// ---- ventana especial de Privacidad y Seguridad ----
+const PRIV_KEY = 'lf_priv_cfg_v1';
+const PRIV_IDS = ['privInyectarRepo','privHeaders','privBloquearEval','privEnlacesSeguros','privRepoPrivado'];
+
+function obtenerCfgPrivacidad() {
+  try {
+    return Object.assign({
+      privInyectarRepo: true,
+      privHeaders: true,
+      privBloquearEval: true,
+      privEnlacesSeguros: true,
+      privRepoPrivado: false
+    }, JSON.parse(localStorage.getItem(PRIV_KEY) || '{}'));
+  } catch (e) {
+    return {
+      privInyectarRepo: true,
+      privHeaders: true,
+      privBloquearEval: true,
+      privEnlacesSeguros: true,
+      privRepoPrivado: false
+    };
+  }
+}
+
+function construirBloqueSeguridad(cfg) {
+  const c = cfg || obtenerCfgPrivacidad();
+  const partes = [];
+  if (c.privHeaders) {
+    partes.push('<meta http-equiv="X-Content-Type-Options" content="nosniff">');
+    partes.push('<meta name="referrer" content="no-referrer">');
+  }
+  const jsLines = [];
+  if (c.privEnlacesSeguros) {
+    jsLines.push("window.lfSafeText=function(el,v){if(!el)return;el.textContent=v==null?'':String(v);};");
+    jsLines.push("document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';if(/^https?:\\/\\//i.test(h)){var rel=new Set((a.getAttribute('rel')||'').toLowerCase().split(/\\s+/).filter(Boolean));rel.add('noopener');rel.add('noreferrer');a.setAttribute('rel',Array.from(rel).join(' '));}},true);");
+  }
+  if (c.privBloquearEval) {
+    jsLines.push("try{window.eval=function(){throw new Error('eval bloqueado');};window.Function=function(){throw new Error('Function bloqueado');};}catch(e){}");
+  }
+  if (jsLines.length) {
+    partes.push('<script id="lf-privacy-shield">(function(){' + jsLines.join('') + '})();<\/script>');
+  }
+  return partes.join('\n');
+}
+
+function aplicarEscudoAHtml(html, cfg) {
+  const c = cfg || obtenerCfgPrivacidad();
+  if (!c.privInyectarRepo || !html) return html;
+  if (html.indexOf('id="lf-privacy-shield"') !== -1) return html;
+  const bloque = construirBloqueSeguridad(c);
+  if (!bloque) return html;
+  const idx = html.lastIndexOf('</body>');
+  if (idx === -1) return html + '\n' + bloque;
+  return html.slice(0, idx) + bloque + '\n' + html.slice(idx);
+}
+
+function sincronizarModalPrivacidad() {
+  const cfg = obtenerCfgPrivacidad();
+  PRIV_IDS.forEach(id => {
+    const el = $(id);
+    if (el) el.checked = !!cfg[id];
+  });
+  if ($('privPreviewCode')) $('privPreviewCode').value = construirBloqueSeguridad(cfg);
+}
+
+function leerModalPrivacidad() {
+  const cfg = {};
+  PRIV_IDS.forEach(id => {
+    const el = $(id);
+    cfg[id] = el ? !!el.checked : false;
+  });
+  return cfg;
+}
+
+if ($('bAbrirPriv')) {
+  $('bAbrirPriv').onclick = () => {
+    sincronizarModalPrivacidad();
+    $('modalPriv').classList.add('abre');
+  };
+}
+if ($('bCerrarPriv')) {
+  $('bCerrarPriv').onclick = () => $('modalPriv').classList.remove('abre');
+}
+PRIV_IDS.forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('change', () => {
+    if ($('privPreviewCode')) $('privPreviewCode').value = construirBloqueSeguridad(leerModalPrivacidad());
+  });
+});
+if ($('bGuardarPriv')) {
+  $('bGuardarPriv').onclick = () => {
+    const cfg = leerModalPrivacidad();
+    localStorage.setItem(PRIV_KEY, JSON.stringify(cfg));
+    $('modalPriv').classList.remove('abre');
+    toast('Configuración de Privacidad y Seguridad guardada ✓', 'ok');
+  };
+}
+if ($('bInsertarPrivEditor')) {
+  $('bInsertarPrivEditor').onclick = () => {
+    const cfg = leerModalPrivacidad();
+    localStorage.setItem(PRIV_KEY, JSON.stringify(cfg));
+    const actual = $('manualCode').value || '';
+    const nuevo = aplicarEscudoAHtml(actual, Object.assign({}, cfg, { privInyectarRepo: true }));
+    if (nuevo === actual) {
+      toast('El bloque ya está presente en el HTML o no hay opciones marcadas', 'ok');
+      return;
+    }
+    $('manualCode').value = nuevo;
+    pushUndoSnapshot(nuevo);
+    actualizarContadores();
+    guardarForm();
+    $('modalPriv').classList.remove('abre');
+    toast('Bloque de seguridad insertado en el HTML ✓', 'ok');
+  };
+}
+
+// ---- autoguardado general del formulario ----
+const CAMPOS = ['fName','fRepoSlug','fPackageId','fVersion','fVersionCode','fChangelog','fType','fDistribucion','manualCode','firmaAlias','firmaStoreType','pwaShortName','pwaDisplay','pwaOrientation','pwaThemeColor','pwaBgColor','pwaDesc'];
+function capturarEstadoFormulario() {
+  const o = {};
+  CAMPOS.forEach(id => { const el = $(id); if (el) o[id] = el.value; });
+  o.firmaActiva = !!firmaActiva;
+  return o;
+}
+function aplicarDatosFormulario(o) {
+  CAMPOS.forEach(id => {
+    const el = $(id); if (!el) return;
+    if (o && o[id] != null) el.value = o[id];
+    else if (id === 'fVersion') el.value = 'v1.0.0';
+    else if (id === 'fVersionCode') el.value = '1';
+    else if (id === 'fType') el.value = 'web';
+    else if (id === 'fDistribucion') el.value = 'prueba';
+    else if (id === 'firmaStoreType') el.value = 'JKS';
+    else if (id === 'pwaDisplay') el.value = 'standalone';
+    else if (id === 'pwaOrientation') el.value = 'any';
+    else if (id === 'pwaThemeColor') el.value = '#8b5cf6';
+    else if (id === 'pwaBgColor') el.value = '#0d1117';
+    else el.value = '';
+  });
+  firmaActiva = !!(o && o.firmaActiva); actualizarUiFirma(); sincronizarIdentidadProyecto(false);
+  actualizarContadores(); actualizarVisibilidadPwa(); resetUndoRedo($('manualCode').value || '');
+}
+function guardarForm() { localStorage.setItem('lf_form', JSON.stringify(capturarEstadoFormulario())); }
+function cargarForm() { try { aplicarDatosFormulario(JSON.parse(localStorage.getItem('lf_form') || '{}')); } catch(e) {} }
+function actualizarVisibilidadPwa() { const isPwa = $('fType').value === 'pwa'; if ($('cajaPwa')) $('cajaPwa').classList.toggle('hidden', !isPwa); }
+$('fType').addEventListener('change', () => { actualizarVisibilidadPwa(); guardarForm(); });
+$('fDistribucion').addEventListener('change', guardarForm);
+
+function normalizarPackageId(raw, repoSlug) {
+  const clean = String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._]/g, '')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^\.+|\.+$|\s+/g, '');
+  if (clean.includes('.')) return clean;
+  const base = slugify(repoSlug || clean || 'app').replace(/-/g, '') || 'app';
+  return 'com.lafabricapp.' + base;
+}
+function sincronizarIdentidadProyecto(forzarDesdeNombre) {
+  const nombre = ($('fName').value || '').trim();
+  if (forzarDesdeNombre || !($('fRepoSlug').value || '').trim()) {
+    if (nombre) $('fRepoSlug').value = slugify(nombre);
+  }
+  const repo = slugify($('fRepoSlug').value || nombre || 'app');
+  if (forzarDesdeNombre || !($('fPackageId').value || '').trim()) {
+    $('fPackageId').value = normalizarPackageId('', repo);
+  }
+  const pkg = normalizarPackageId($('fPackageId').value, repo);
+  const vc = Math.max(1, parseInt($('fVersionCode').value, 10) || 1);
+  if ($('infoRepoFijo')) {
+    $('infoRepoFijo').textContent = 'Repo fijo: ' + repo + ' · Package ID: ' + pkg + ' · versionCode: ' + vc;
+  }
+}
+function subirSemver(ver) {
+  const m = String(ver || 'v1.0.0').trim().match(/^(.*?)(\d+)(\D*)$/);
+  if (!m) return 'v1.0.1';
+  return m[1] + (parseInt(m[2], 10) + 1) + m[3];
+}
+$('fName').addEventListener('input', () => {
+  if (!$('fRepoSlug').dataset.manual) {
+    $('fRepoSlug').value = $('fName').value.trim() ? slugify($('fName').value) : '';
+    if (!$('fPackageId').dataset.manual) {
+      $('fPackageId').value = $('fRepoSlug').value ? normalizarPackageId('', $('fRepoSlug').value) : '';
+    }
+  }
+  sincronizarIdentidadProyecto(false);
+});
+$('fRepoSlug').addEventListener('input', () => {
+  $('fRepoSlug').dataset.manual = '1';
+  if (!$('fPackageId').dataset.manual) {
+    $('fPackageId').value = normalizarPackageId('', $('fRepoSlug').value);
+  }
+  sincronizarIdentidadProyecto(false);
+});
+$('fPackageId').addEventListener('input', () => {
+  $('fPackageId').dataset.manual = '1';
+  sincronizarIdentidadProyecto(false);
+});
+$('fVersionCode').addEventListener('input', () => sincronizarIdentidadProyecto(false));
+$('bSubirVersion').onclick = () => {
+  const vcActual = Math.max(1, parseInt($('fVersionCode').value, 10) || 1);
+  const vcNuevo = vcActual + 1;
+  $('fVersionCode').value = String(vcNuevo);
+  $('fVersion').value = subirSemver($('fVersion').value);
+  sincronizarIdentidadProyecto(false);
+  guardarForm();
+  toast('Actualización lista: ' + $('fVersion').value + ' (versionCode ' + vcNuevo + ') sobre el mismo repo ✓', 'ok');
+};
+CAMPOS.forEach(id => { const el = $(id); if (el) el.addEventListener('input', guardarForm); });
+function actualizarContadores() {
+  $('ccCode').textContent = ($('manualCode').value || '').length + ' caracteres';
+}
+
+// ---- historial deshacer / rehacer (Undo / Redo) en editor HTML ----
+let undoStack = [], redoStack = [], undoTimer = null, lastCommittedCode = '';
+function actualizarBotonesUndoRedo() {
+  if ($('bUndo')) $('bUndo').disabled = undoStack.length <= 1;
+  if ($('bRedo')) $('bRedo').disabled = redoStack.length === 0;
+}
+function resetUndoRedo(initialText) {
+  undoStack = [initialText || ''];
+  redoStack = [];
+  lastCommittedCode = initialText || '';
+  actualizarBotonesUndoRedo();
+}
+function pushUndoSnapshot(nuevoTexto) {
+  if (nuevoTexto === lastCommittedCode) return;
+  undoStack.push(nuevoTexto);
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+  lastCommittedCode = nuevoTexto;
+  actualizarBotonesUndoRedo();
+}
+$('manualCode').addEventListener('input', () => {
+  actualizarContadores();
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => pushUndoSnapshot($('manualCode').value), 500);
+});
+$('bUndo').onclick = () => {
+  if (undoStack.length <= 1) return;
+  const current = undoStack.pop();
+  redoStack.push(current);
+  const prev = undoStack[undoStack.length - 1];
+  lastCommittedCode = prev;
+  $('manualCode').value = prev;
+  actualizarContadores(); guardarForm(); buscarEnCodigo(); actualizarBotonesUndoRedo();
+  toast('Cambio deshecho', 'ok');
+};
+$('bRedo').onclick = () => {
+  if (!redoStack.length) return;
+  const next = redoStack.pop();
+  undoStack.push(next);
+  lastCommittedCode = next;
+  $('manualCode').value = next;
+  actualizarContadores(); guardarForm(); buscarEnCodigo(); actualizarBotonesUndoRedo();
+  toast('Cambio rehecho', 'ok');
+};
+
+// ---- carga de archivos HTML ----
+$('manualFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $('manualCode').value = rd.result; pushUndoSnapshot(rd.result); log('Archivo cargado: ' + f.name, 'ok'); actualizarContadores(); guardarForm(); };
+  rd.readAsText(f);
+};
+
+// ---- editor / buscador HTML ----
+let coincidencias = [], idxSel = -1;
+function escaparHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function configurarBusqueda() {
+  const raw = $('buscar').value;
+  if (!raw) return null;
+  try {
+    return $('buscarRegex').checked ? new RegExp(raw, $('buscarExacto').checked ? 'g' : 'gi') : new RegExp(raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $('buscarExacto').checked ? 'g' : 'gi');
+  } catch (e) {
+    $('coinsInfo').textContent = 'Regex inválida';
+    return null;
+  }
+}
+function buscarEnCodigo() {
+  const code = $('manualCode').value;
+  coincidencias = []; idxSel = -1;
+  const pattern = configurarBusqueda();
+  if (!pattern) { $('coinsInfo').textContent = '0 coincidencias'; $('coincList').innerHTML = ''; return; }
+  let m;
+  while ((m = pattern.exec(code)) !== null) {
+    const text = m[0] || '';
+    coincidencias.push({ pos: m.index, len: text.length, texto: code.slice(Math.max(0, m.index - 40), m.index + text.length + 40) });
+    if (!text.length) pattern.lastIndex += 1;
+  }
+  $('coinsInfo').textContent = coincidencias.length + ' coincidencia(s)';
+  $('coincList').innerHTML = coincidencias.map((c, idx) =>
+    '<button data-idx="' + idx + '">L' + (code.slice(0, c.pos).split('\n').length) + ': …' + escaparHtml(c.texto) + '…</button>'
+  ).join('');
+  document.querySelectorAll('#coincList button').forEach(b => b.onclick = () => {
+    idxSel = +b.dataset.idx;
+    seleccionarCoincidencia(idxSel);
+  });
+}
+function seleccionarCoincidencia(index) {
+  if (!coincidencias.length) return;
+  idxSel = (index + coincidencias.length) % coincidencias.length;
+  const c = coincidencias[idxSel];
+  const area = $('manualCode');
+  area.focus(); area.setSelectionRange(c.pos, c.pos + c.len);
+  document.querySelectorAll('#coincList button').forEach((x, i) => x.style.background = i === idxSel ? 'rgba(139,92,246,.3)' : '');
+  $('coinsInfo').textContent = (idxSel + 1) + '/' + coincidencias.length + ' coincidencia(s)';
+}
+function irALinea() {
+  const n = Math.max(1, parseInt($('irLinea').value, 10) || 1);
+  const lines = $('manualCode').value.split('\n');
+  const pos = lines.slice(0, n - 1).reduce((sum, line) => sum + line.length + 1, 0);
+  $('manualCode').focus(); $('manualCode').setSelectionRange(pos, pos);
+  $('coinsInfo').textContent = 'Línea ' + Math.min(n, lines.length) + ' de ' + lines.length;
+}
+$('buscar').addEventListener('input', buscarEnCodigo);
+$('buscarRegex').addEventListener('change', buscarEnCodigo);
+$('buscarExacto').addEventListener('change', buscarEnCodigo);
+$('bAnterior').onclick = () => seleccionarCoincidencia(idxSel - 1);
+$('bSiguiente').onclick = () => seleccionarCoincidencia(idxSel + 1);
+$('bIrLinea').onclick = irALinea;
+$('irLinea').addEventListener('keydown', e => { if (e.key === 'Enter') irALinea(); });
+
+$('bReemplazarTodos').onclick = async () => {
+  const pattern = configurarBusqueda(), rep = $('reemplazarCon').value;
+  if (!pattern) { toast('Escribí una búsqueda válida', 'err'); return; }
+  if (!await confirmarApp('Se reemplazarán ' + coincidencias.length + ' coincidencia(s) en el HTML.')) return;
+  const _nextAll = $('manualCode').value.replace(pattern, rep);
+  $('manualCode').value = _nextAll; pushUndoSnapshot(_nextAll);
+  actualizarContadores(); guardarForm(); buscarEnCodigo();
+  toast('Reemplazos aplicados', 'ok');
+};
+$('bReemplazarUno').onclick = () => {
+  if (idxSel < 0) { toast('Seleccioná una coincidencia primero', 'err'); return; }
+  const rep = $('reemplazarCon').value;
+  const code = $('manualCode').value;
+  const { pos, len } = coincidencias[idxSel];
+  const _nextOne = code.slice(0, pos) + rep + code.slice(pos + len);
+  $('manualCode').value = _nextOne; pushUndoSnapshot(_nextOne);
+  actualizarContadores(); guardarForm(); buscarEnCodigo();
+  toast('Reemplazo aplicado', 'ok');
+};
+$('bCrearFragmento').onclick = () => {
+  const frag = $('reemplazarCon').value.trim();
+  if (!frag) { toast('Escribí el fragmento en "Reemplazar por…"', 'err'); return; }
+  const code = $('manualCode').value;
+  const idx = code.lastIndexOf('</body>');
+  if (idx === -1) {
+    $('manualCode').value = code + '\n' + frag;
+  } else {
+    $('manualCode').value = code.slice(0, idx) + frag + '\n' + code.slice(idx);
+  }
+  pushUndoSnapshot($('manualCode').value);
+  actualizarContadores(); guardarForm();
+  toast('Fragmento insertado antes de </body>', 'ok');
+};
+function getFragmentos() {
+  try { return JSON.parse(localStorage.getItem('lf_fragmentos') || '{}'); } catch (e) { return {}; }
+}
+function renderFragmentos() {
+  const select = $('fragmentosGuardados');
+  if (!select) return;
+  const items = getFragmentos();
+  select.innerHTML = '<option value="">Fragmentos guardados…</option>' + Object.keys(items).sort().map(k => '<option value="' + escaparHtml(k) + '">' + escaparHtml(k) + '</option>').join('');
+}
+$('bGuardarFragmento').onclick = () => {
+  const nombre = $('nombreFragmento').value.trim();
+  const frag = $('reemplazarCon').value.trim();
+  if (!nombre || !frag) return toast('Escribí un nombre y el código del fragmento.', 'err');
+  const items = getFragmentos(); items[nombre] = frag;
+  localStorage.setItem('lf_fragmentos', JSON.stringify(items));
+  renderFragmentos(); $('fragmentosGuardados').value = nombre;
+  toast('Fragmento guardado localmente ✓', 'ok');
+};
+$('bInsertarFragmento').onclick = () => {
+  const nombre = $('fragmentosGuardados').value, frag = getFragmentos()[nombre];
+  if (!frag) return toast('Seleccioná un fragmento.', 'err');
+  $('reemplazarCon').value = frag; $('bCrearFragmento').click();
+};
+$('bEliminarFragmento').onclick = async () => {
+  const nombre = $('fragmentosGuardados').value;
+  if (!nombre) return toast('Seleccioná un fragmento.', 'err');
+  if (!await confirmarApp('Se eliminará el fragmento guardado «' + nombre + '».')) return;
+  const items = getFragmentos(); delete items[nombre]; localStorage.setItem('lf_fragmentos', JSON.stringify(items)); renderFragmentos();
+};
+renderFragmentos();
+
+// ---- logo (preview) ----
+$('fLogo').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { const im = $('logoPrev'); im.src = rd.result; im.style.display = 'block'; };
+  rd.readAsDataURL(f);
+};
+
+// ---- ZIP upload ----
+function manejarArchivoZip(f) {
+  if (!window.JSZip) { toast('JSZip no cargó. Revisá la conexión.', 'err'); return; }
+  $('zipMsg').textContent = 'Leyendo ZIP…';
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try {
+      const zip = await JSZip.loadAsync(rd.result);
+      const nombres = Object.keys(zip.files).filter(n => !zip.files[n].dir && !n.startsWith('__MACOSX/'));
+      const htmlCandidatos = nombres.filter(n => /\.html?$/i.test(n));
+      if (!htmlCandidatos.length) { $('zipMsg').textContent = '⚠ No encontré .html dentro. Archivos vistos: ' + nombres.slice(0,12).join(', '); return; }
+      const elegido = htmlCandidatos.find(n => /(^|\/)index\.html?$/i.test(n)) || htmlCandidatos[0];
+      const html = await zip.files[elegido].async('string'); $('manualCode').value = html; pushUndoSnapshot(html); actualizarContadores(); guardarForm(); log('ZIP: HTML cargado (' + elegido + ')', 'ok');
+      zipAssets = {}; zipFirmaAssets = {};
+      const multimedia = nombres.filter(n => /\.(png|jpe?g|gif|webp|svg|avif|mp4|webm|ogg|mov)$/i.test(n));
+      const firmas = nombres.filter(n => /\.(jks|keystore|p12|pfx|pem|key|cer|crt|sig)$/i.test(n));
+      for (const n of multimedia) { const b64=await zip.files[n].async('base64'); const ext=n.split('.').pop().toLowerCase(); const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',ogg:'video/ogg',mov:'video/quicktime'}[ext]||'application/octet-stream'; zipAssets[n]='data:'+mime+';base64,'+b64; }
+      for (const n of firmas) { const b64=await zip.files[n].async('base64'); zipFirmaAssets[n]='data:application/octet-stream;base64,'+b64; }
+      $('zipMsg').textContent='✓ '+multimedia.length+' multimedia y '+firmas.length+' archivo(s) de firma'; renderChips();
+    } catch(e) { console.error(e); $('zipMsg').textContent='⚠ '+e.message; }
+  }; rd.readAsArrayBuffer(f);
+}
+$('zipFile').onchange = e => { const f = e.target.files[0]; if (f) manejarArchivoZip(f); };
+const zonaZip = $('zonaZip');
+['dragenter','dragover'].forEach(ev => zonaZip.addEventListener(ev, e => { e.preventDefault(); zonaZip.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => zonaZip.addEventListener(ev, e => { e.preventDefault(); zonaZip.classList.remove('over'); }));
+zonaZip.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if (f && /\.zip$/i.test(f.name)) manejarArchivoZip(f);
+  else toast('Soltá un .zip', 'err');
+});
+
+// ---- imágenes sueltas ----
+$('imgFiles').onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  for (const f of files) {
+    const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    extraAssets[f.name] = b64;
+  }
+  renderChips();
+  toast(files.length + ' archivo(s) multimedia agregado(s)', 'ok');
+};
+const zonaImg = $('zonaImg');
+['dragenter','dragover'].forEach(ev => zonaImg.addEventListener(ev, e => { e.preventDefault(); zonaImg.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => zonaImg.addEventListener(ev, e => { e.preventDefault(); zonaImg.classList.remove('over'); }));
+zonaImg.addEventListener('drop', async e => {
+  const files = Array.from(e.dataTransfer.files || []).filter(f => /^(image|video)\//.test(f.type));
+  for (const f of files) {
+    const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    extraAssets[f.name] = b64;
+  }
+  renderChips();
+  if (files.length) toast(files.length + ' archivo(s) multimedia agregado(s)', 'ok');
+});
+
+$('firmaKeystore').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+  firmaAssets = {};
+  firmaAssets[f.name] = b64;
+  renderChips();
+  toast('Keystore cargado: ' + f.name, 'ok');
+};
+
+async function cargarKeystoreDesdeZip(file) {
+  if (!window.JSZip) { toast('JSZip no cargó. Revisá la conexión.', 'err'); return; }
+  $('firmaZipMsg').textContent = 'Leyendo ZIP del keystore…';
+  const buf = await new Promise((res, rej) => {
+    const rd = new FileReader();
+    rd.onload = () => res(rd.result);
+    rd.onerror = () => rej(rd.error || new Error('Error al leer el ZIP'));
+    rd.readAsArrayBuffer(file);
+  });
+  const zip = await JSZip.loadAsync(buf);
+  const candidatos = Object.keys(zip.files).filter(nombre => {
+    const entry = zip.files[nombre];
+    return !entry.dir && !nombre.startsWith('__MACOSX/') && /\.(jks|keystore|p12|pfx)$/i.test(nombre);
+  });
+  if (!candidatos.length) {
+    $('firmaZipMsg').textContent = '⚠ No se encontró ningún .jks, .keystore, .p12 o .pfx dentro del ZIP.';
+    toast('No hay keystore dentro del ZIP', 'err');
+    return;
+  }
+  const elegido = candidatos[0];
+  const b64 = await zip.files[elegido].async('base64');
+  firmaAssets = {};
+  firmaAssets[elegido] = 'data:application/octet-stream;base64,' + b64;
+  $('firmaZipMsg').textContent = '✓ Keystore extraído: ' + elegido;
+  renderChips();
+  toast('Keystore cargado desde ZIP: ' + elegido, 'ok');
+}
+
+$('firmaKeystoreZip').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    await cargarKeystoreDesdeZip(f);
+  } catch (err) {
+    $('firmaZipMsg').textContent = '⚠ ' + (err.message || err);
+    toast('Error leyendo ZIP del keystore', 'err');
+  }
+};
+
+function renderChips() {
+  const zc = Object.keys(zipAssets), ic = Object.keys(extraAssets), fc = Object.keys(firmaAssets), zfc = Object.keys(zipFirmaAssets);
+  $('zipChips').innerHTML = zc.map(n => '<span class="chip">' + escaparHtml(n) + '<button data-tipo="zip" data-n="' + escaparHtml(n) + '">✕</button></span>').join('');
+  $('imgChips').innerHTML = ic.map(n => '<span class="chip">' + escaparHtml(n) + '<button data-tipo="img" data-n="' + escaparHtml(n) + '">✕</button></span>').join('');
+  $('firmaChips').innerHTML = fc.map(n => '<span class="chip">🔐 ' + escaparHtml(n) + '<button data-tipo="firma" data-n="' + escaparHtml(n) + '">✕</button></span>').join('') + zfc.map(n => '<span class="chip">🔐 ' + escaparHtml(n) + '</span>').join('');
+  document.querySelectorAll('.chip button').forEach(b => b.onclick = () => {
+    if (b.dataset.tipo === 'zip') delete zipAssets[b.dataset.n];
+    else if (b.dataset.tipo === 'firma') delete firmaAssets[b.dataset.n];
+    else delete extraAssets[b.dataset.n];
+    renderChips();
+  });
+}
+
+// ---- vista previa con paleta aplicada ----
+function inyectarPaleta(html) {
+  const css = ':root{--ac: #8b5cf6;--bg: #0d1117;--tx: #e6edf3;font-size:16px}body{background:var(--bg);color:var(--tx);font-family:-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif}a,button{color:var(--ac)}';
+  const estilo = '<style id="__lf_paleta">' + css + '</style>';
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, estilo + '</head>');
+  return estilo + html;
+}
+function aplicarAssetsEnHtml(html) {
+  const todos = Object.assign({}, zipAssets, extraAssets);
+  Object.keys(todos).forEach(ruta => {
+    const base = ruta.split('/').pop();
+    const regex = new RegExp('(src|href)=([\x27\"])(' + ruta.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '|' + base.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')\2', 'g');
+    html = html.replace(regex, (m, attr, q) => attr + '=' + q + todos[ruta] + q);
+  });
+  return html;
+}
+
+function abrirPv(titulo) { $('pvTit').textContent = titulo; $('pv').classList.add('abre'); }
+function cerrarPv() { $('pv').classList.remove('abre'); $('pvFrame').srcdoc = ''; $('pvFrame').src = 'about:blank'; }
+$('bPvClose').onclick = cerrarPv;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('pv').classList.contains('abre')) cerrarPv();
+  if (e.key === 'Escape' && $('modalPriv').classList.contains('abre')) $('modalPriv').classList.remove('abre');
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!$('bBuild').disabled) $('bBuild').click(); }
+});
+$('bPrev').onclick = async () => {
+  let code = $('manualCode').value.trim();
+  if (!code) { toast('Pegá el código primero', 'err'); return; }
+  if (!/<!DOCTYPE|<html/i.test(code)) {
+    if (!await confirmarApp('El código no parece un HTML completo. ¿Previsualizarlo igual?')) return;
+  }
+  code = aplicarAssetsEnHtml(code);
+  code = aplicarEscudoAHtml(code, obtenerCfgPrivacidad());
+  code = inyectarPaleta(code);
+  $('pvFrame').removeAttribute('src');
+  $('pvFrame').srcdoc = code;
+  abrirPv('Vista previa del código (con tu paleta)');
+};
+$('aPvLive').onclick = (e) => {
+  e.preventDefault();
+  if (!$('aPvLive').href || $('aPvLive').getAttribute('href') === '#') return;
+  $('pvFrame').srcdoc = '';
+  $('pvFrame').src = $('aPvLive').href;
+  abrirPv('Vista previa del sitio (puede tardar ~1 min en publicarse)');
+};
+
+// ---- historial ----
+function getHist(){ try { return JSON.parse(localStorage.getItem('lf_hist')||'[]'); } catch(e){ return []; } }
+function saveHist(entry){
+  const h = getHist().filter(x => x.repo !== entry.repo && (!entry.repoSlug || x.repoSlug !== entry.repoSlug));
+  h.unshift(entry);
+  localStorage.setItem('lf_hist', JSON.stringify(h.slice(0, 30)));
+}
+function renderHist(){
+  const raw = getHist();
+  const qTxt = ($('histFiltroTexto') ? $('histFiltroTexto').value : '').trim().toLowerCase();
+  const qTipo = $('histFiltroTipo') ? $('histFiltroTipo').value : 'all';
+
+  const filtrados = raw.map((item, origIdx) => ({ item, origIdx })).filter(({ item }) => {
+    if (qTipo !== 'all' && item.tipo !== qTipo) return false;
+    if (qTxt) {
+      const blob = ((item.nombre || '') + ' ' + (item.version || '') + ' ' + (item.changelog || '') + ' ' + (item.tipo || '')).toLowerCase();
+      if (!blob.includes(qTxt)) return false;
+    }
+    return true;
+  });
+
+  $('histList').innerHTML = filtrados.map(({ item: x, origIdx: i }) => {
+    const safeSite = validarUrlSegura(x.site);
+    const safeRepo = validarUrlSegura(x.repo);
+    const safeActions = safeRepo ? validarUrlSegura(safeRepo.replace(/\/+$/, '') + '/actions') : '';
+    const verTag = x.version ? ' · <strong>' + escaparHtml(x.version) + (x.versionCode ? ' (vc ' + escaparHtml(String(x.versionCode)) + ')' : '') + '</strong>' : '';
+    const noteLine = x.changelog ? '<div class="m" style="color:#a5b4fc">📝 ' + escaparHtml(x.changelog) + '</div>' : '';
+    return '<div class="hist"><div style="min-width:0"><div class="t">' + escaparHtml(x.nombre) + verTag + '</div>' +
+      '<div class="m">' + escaparHtml(x.fecha || '') + ' · ' + escaparHtml(x.tipo || '') + (x.ts ? ' · ' + tiempoRel(x.ts) : '') + '</div>' +
+      noteLine + '</div>' +
+      '<div class="acciones">' +
+      (safeSite ? '<a href="' + escaparHtml(safeSite) + '" target="_blank" rel="noopener noreferrer">🌐</a>' : '') +
+      (safeActions ? '<a href="' + escaparHtml(safeActions) + '" target="_blank" rel="noopener noreferrer">⚙ Actions</a>' : '') +
+      (safeRepo ? '<a href="' + escaparHtml(safeRepo) + '" target="_blank" rel="noopener noreferrer">📁</a>' : '') +
+      '<button data-act="regen" data-i="' + i + '" title="Restaurar versión">↻</button>' +
+      '<button data-act="del" data-i="' + i + '" title="Eliminar">✕</button>' +
+      '</div></div>';
+  }).join('') || '<div class="m" style="padding:12px 0">' + (raw.length ? 'No hay creaciones que coincidan con el filtro.' : 'Todavía no creaste nada. ¡A la primera! 🚀') + '</div>';
+
+  document.querySelectorAll('#histList button[data-act]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.i, hh = getHist();
+    const e = hh[i];
+    if (!e) return;
+    if (b.dataset.act === 'del') {
+      if (!await confirmarApp('Se quitará «' + e.nombre + '» del historial local.')) return;
+      hh.splice(i, 1); localStorage.setItem('lf_hist', JSON.stringify(hh)); renderHist();
+    } else if (b.dataset.act === 'regen') {
+      if (e.form) {
+        aplicarDatosFormulario(e.form);
+        guardarForm();
+      }
+      if (e.logo) { $('logoPrev').src = e.logo; $('logoPrev').style.display = 'block'; }
+      toast('Versión restaurada (' + (e.version || 'v1.0.0') + ')', 'ok');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+}
+if ($('histFiltroTexto')) $('histFiltroTexto').addEventListener('input', renderHist);
+if ($('histFiltroTipo')) $('histFiltroTipo').addEventListener('change', renderHist);
+$('bHistClear').onclick = () => { localStorage.removeItem('lf_hist'); renderHist(); };
+
+// ---- generador de manifest e íconos PWA ----
+function generarIconoPwaSize(baseDataUrl, size) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, size, size);
+      res(c.toDataURL('image/png'));
+    };
+    img.onerror = () => res(baseDataUrl);
+    img.src = baseDataUrl;
+  });
+}
+function construirManifestObjeto() {
+  const nombre = ($('fName').value || 'Mi App').trim();
+  const shortName = ($('pwaShortName').value || nombre.slice(0, 12)).trim();
+  return {
+    name: nombre,
+    short_name: shortName,
+    description: ($('pwaDesc').value || ('Aplicación web progresiva de ' + nombre)).trim(),
+    start_url: './index.html',
+    scope: './',
+    display: $('pwaDisplay').value || 'standalone',
+    orientation: $('pwaOrientation').value || 'any',
+    theme_color: $('pwaThemeColor').value || '#8b5cf6',
+    background_color: $('pwaBgColor').value || '#0d1117',
+    icons: [
+      { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+}
+async function prepararPaquetePwa() {
+  const lf = $('fLogo').files[0];
+  const baseLogo = lf ? await logoDeArchivo(lf) : logoDeLetra($('fName').value || 'App', $('pwaThemeColor').value || '#8b5cf6');
+  const icon192 = await generarIconoPwaSize(baseLogo, 192);
+  const icon512 = await generarIconoPwaSize(baseLogo, 512);
+  const manifestObj = construirManifestObjeto();
+  const manifestJson = JSON.stringify(manifestObj, null, 2);
+  extraAssets['icon-192.png'] = icon192;
+  extraAssets['icon-512.png'] = icon512;
+  extraAssets['manifest.json'] = 'data:application/manifest+json;base64,' + btoa(unescape(encodeURIComponent(manifestJson)));
+  renderChips();
+
+  let code = $('manualCode').value;
+  if (code && /<\/head>/i.test(code)) {
+    if (!/rel=["']manifest["']/i.test(code)) {
+      code = code.replace(/<\/head>/i, '<link rel="manifest" href="manifest.json">\n</head>');
+    }
+    if (!/name=["']theme-color["']/i.test(code)) {
+      code = code.replace(/<\/head>/i, '<meta name="theme-color" content="' + manifestObj.theme_color + '">\n</head>');
+    }
+    $('manualCode').value = code;
+    pushUndoSnapshot(code);
+    actualizarContadores();
+    guardarForm();
+  }
+  return { manifestObj, manifestJson, icon192, icon512 };
+}
+$('bGenManifest').onclick = async () => {
+  if (!($('fName').value || '').trim()) {
+    toast('Poné un nombre de app antes de generar el manifest PWA.', 'err');
+    $('fName').focus();
+    return;
+  }
+  const { manifestObj } = await prepararPaquetePwa();
+  $('pwaPrevWrap').classList.remove('hidden');
+  $('pwaPrevWrap').textContent = '✓ Generados: manifest.json (' + manifestObj.short_name + ', ' + manifestObj.display + ') + icon-192.png + icon-512.png';
+  toast('Manifest e íconos PWA listos ✓', 'ok');
+};
+$('bDlManifest').onclick = () => {
+  const json = JSON.stringify(construirManifestObjeto(), null, 2);
+  const blob = new Blob([json], { type: 'application/manifest+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'manifest.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('manifest.json descargado ✓', 'ok');
+};
+
+// ---- logo helpers ----
+function logoDeArchivo(file){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=1024;c.height=1024;
+      const x=c.getContext('2d');
+      const k=Math.max(1024/img.width,1024/img.height);
+      const w=img.width*k,h=img.height*k;
+      x.drawImage(img,(1024-w)/2,(1024-h)/2,w,h);
+      res(c.toDataURL('image/png'));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+function logoDeLetra(nombre,color){
+  const c=document.createElement('canvas');c.width=1024;c.height=1024;
+  const x=c.getContext('2d');
+  x.fillStyle=/^#[0-9a-f]{6}$/i.test(color) ? color : '#8b5cf6';
+  x.fillRect(0,0,1024,1024);
+  x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';
+  x.font='700 560px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const letra=(nombre||'A').trim().charAt(0).toUpperCase()||'A';
+  x.fillText(letra,512,560);
+  return c.toDataURL('image/png');
+}
+function setConstruyendo(on){
+  $('bBuild').disabled = on;
+  $('bBuild').innerHTML = on ? '<span class="spinner"></span> Construyendo…' : 'Generar y construir';
+  $('bCancel').classList.toggle('hidden', !on);
+}
+$('bCancel').onclick = () => {
+  if (ctl) ctl.abort();
+  clearInterval(poll);
+  setConstruyendo(false);
+  $('progWrap').classList.add('hidden');
+  log('⛔ Trabajo cancelado. Podés hacer los cambios y volver a generar.', 'wa');
+};
+
+// ---- limpiar formulario ----
+$('bLimpiar').onclick = async () => {
+  if (!await confirmarApp('Se vaciarán los campos del formulario. El historial se conserva.')) return;
+  CAMPOS.forEach(id => { const el = $(id); if (el) el.value = ''; });
+  firmaActiva = false;
+  actualizarUiFirma();
+  $('fType').value = 'web'; $('fVersion').value = 'v1.0.0'; $('fVersionCode').value = '1'; delete $('fRepoSlug').dataset.manual; delete $('fPackageId').dataset.manual; sincronizarIdentidadProyecto(false);
+  $('manualCode').value = '';
+  $('fLogo').value = ''; $('firmaKeystore').value = ''; $('firmaKeystoreZip').value = ''; $('firmaZipMsg').textContent = '';
+  $('firmaAlias').value = ''; $('firmaStorePassword').value = ''; $('firmaKeyPassword').value = ''; $('firmaStoreType').value = 'JKS';
+  firmaAssets = {}; zipFirmaAssets = {};
+  $('logoPrev').style.display = 'none'; $('logoPrev').src = '';
+  $('zipFile').value = ''; $('imgFiles').value = '';
+  zipAssets = {}; extraAssets = {}; renderChips();
+  $('buscar').value = ''; $('reemplazarCon').value = ''; coincidencias = []; idxSel = -1;
+  $('coincList').innerHTML = ''; $('coinsInfo').textContent = '0 coincidencias';
+  $('log').innerHTML = ''; $('log').classList.add('hidden');
+  $('acts').classList.add('hidden');
+  $('apkDownloadMsg').classList.add('hidden');
+  $('progWrap').classList.add('hidden');
+  $('ultBuild').textContent = '';
+  ['aApk','aSite','aPwa','aRepo','aPvLive','bDlSite','bCopySite'].forEach(i => { const el=$(i); el.classList.add('hidden'); if (el.tagName==='A') { el.setAttribute('href','#'); el.onclick = null; } });
+  $('aApk').textContent = '⚙ Ver APK en Actions';
+  $('qrWrap').classList.add('hidden');
+  actualizarContadores();
+  localStorage.removeItem('lf_form');
+  toast('Formulario limpio', 'ok');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ---- QR simple ----
+function pintarQR(texto) {
+  const cv = $('qrCanvas'); const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = '#0d1117'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('QR:', cv.width/2, 20);
+  if (window.QRCode) {
+    try { const tmp = document.createElement('div'); new QRCode(tmp, { text: texto, width: 180, height: 180 }); cv.replaceWith(tmp.querySelector('canvas') || cv); } catch(e) {}
+  } else {
+    ctx.fillText(texto.slice(0, 40), cv.width/2, 90);
+  }
+}
+
+// ---- conexión robusta con GitHub Actions ----
+function repoParaRuns(repo, repoUrl) {
+  const raw = String(repo || repoUrl || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    return u.pathname.replace(/^\/+|\/+$/g, '').replace(/\/actions(?:\/.*)?$/i, '');
+  } catch (e) {
+    return raw.replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+  }
+}
+
+// ---- build persistente entre minimización y recarga ----
+const ACTIVE_BUILD_KEY = 'lf_active_build_v2';
+function guardarBuildActivo(data) { try { localStorage.setItem(ACTIVE_BUILD_KEY, JSON.stringify(data)); } catch(e) {} }
+function borrarBuildActivo() { localStorage.removeItem(ACTIVE_BUILD_KEY); }
+function mostrarSeguimientoPersistente(data) {
+  if (!data) return;
+  $('acts').classList.remove('hidden');
+  $('progWrap').classList.remove('hidden');
+  $('progTxt').textContent = data.texto || 'Seguimiento de compilación activo…';
+  $('progBar').style.width = (data.progreso || 20) + '%';
+  $('ultBuild').textContent = 'Build activo: ' + (data.appName || data.repo || 'proyecto') + ' · la consulta continúa aunque minimices la aplicación.';
+  log('↻ Seguimiento recuperado para ' + (data.repo || 'el proyecto') + '.', 'wa');
+}
+async function reanudarBuildPersistente() {
+  let data;
+  try { data = JSON.parse(localStorage.getItem(ACTIVE_BUILD_KEY) || 'null'); } catch(e) { data = null; }
+  if (!data || !data.repoRuns) return;
+  mostrarSeguimientoPersistente(data);
+  let fallos = 0;
+  const revisar = async () => {
+    try {
+      const run = await api('/api/runs?repo=' + encodeURIComponent(data.repoRuns) + '&after=' + encodeURIComponent(data.after || new Date(data.startedAt || Date.now()).toISOString()));
+      if (run && run.none) { $('progTxt').textContent = 'Esperando que GitHub Actions inicie…'; setTimeout(revisar, 15000); return; }
+      const st = (run.status || '') + (run.conclusion ? ' → ' + run.conclusion : '');
+      $('progTxt').textContent = st ? 'Estado: ' + st : 'Consultando GitHub Actions…';
+      if (run.status === 'queued' || run.status === 'in_progress') { $('progBar').style.width = '62%'; setTimeout(revisar, 15000); return; }
+      if (run.conclusion === 'success' && run.artifact && run.artifact.downloadUrl) {
+        $('progBar').style.width = '100%'; $('progTxt').textContent = 'Listo ✓';
+        $('aApk').textContent = '⬇ Descargar APK (ZIP)';
+        $('aApk').classList.remove('hidden');
+        const path = run.artifact.downloadUrl;
+        $('aApk').onclick = async ev => { ev.preventDefault(); try { await descargarArchivoProtegido(path, slugify(data.appName || 'app') + '-apk.zip'); toast('Descarga iniciada ✓', 'ok'); } catch(e) { toast(e.message, 'err'); } };
+        $('apkDownloadMsg').classList.remove('hidden'); $('apkDownloadMsg').textContent = '✓ Compilación lista. La APK está disponible para descargar.';
+        borrarBuildActivo(); toast('Compilación recuperada y lista ✓', 'ok'); return;
+      }
+      if (run.conclusion) { $('progTxt').textContent = 'Compilación finalizada: ' + run.conclusion; borrarBuildActivo(); return; }
+      setTimeout(revisar, 15000);
+    } catch(e) { if (++fallos < 40) setTimeout(revisar, 15000); else $('progTxt').textContent = 'No se pudo consultar el estado. Reintentá manualmente.'; }
+  };
+  revisar();
+}
+
+// ---- construir ----
+$('bBuild').onclick = async () => {
+  clearInterval(poll);
+  if (ctl) ctl.abort();
+  $('log').innerHTML = ''; $('log').classList.add('hidden');
+  $('acts').classList.add('hidden');
+  $('apkDownloadMsg').classList.add('hidden');
+  $('progWrap').classList.add('hidden');
+  $('ultBuild').textContent = '';
+  ['aApk','aSite','aPwa','aRepo','aPvLive','bDlSite','bCopySite'].forEach(i => {
+    const el = $(i); el.classList.add('hidden');
+    if (el.tagName === 'A') { el.setAttribute('href', '#'); el.onclick = null; }
+  });
+  $('aApk').textContent = '⚙ Ver APK en Actions';
+  $('qrWrap').classList.add('hidden');
+
+  const type = $('fType').value;
+  const kind = 'web';
+  const appName = $('fName').value.trim();
+  const repoSlug = slugify($('fRepoSlug').value || appName);
+  const packageId = normalizarPackageId($('fPackageId').value, repoSlug);
+  const version = ($('fVersion').value || 'v1.0.0').trim();
+  const versionCode = Math.max(1, parseInt($('fVersionCode').value, 10) || 1);
+  const changelog = ($('fChangelog').value || '').trim();
+  const proj = 'app';
+  const gameEngine = 'web';
+
+  if (!appName || appName.length < 2) {
+    toast('Validación: poné un nombre de app válido (mínimo 2 caracteres).', 'err');
+    $('fName').focus();
+    return;
+  }
+  if (!/^v?\d+\.\d+(\.\d+)?(-[a-zA-Z0-9.]+)?$/.test(version)) {
+    toast('Validación: formato de versión inválido (ej: v1.0.0 o 1.2.0).', 'err');
+    $('fVersion').focus();
+    return;
+  }
+
+  const rawHtml = $('manualCode').value.trim();
+  if (!rawHtml) {
+    toast('Validación: necesitás pegar el código HTML o cargar un ZIP con HTML.', 'err');
+    $('manualCode').focus();
+    return;
+  }
+
+  const hasKeystore = Object.keys(firmaAssets).length > 0 || Object.keys(zipFirmaAssets).length > 0;
+  const aliasVal = $('firmaAlias').value.trim();
+  const storePassVal = $('firmaStorePassword').value;
+  if (firmaActiva) {
+    if (hasKeystore && (!aliasVal || !storePassVal)) {
+      toast('Validación de firma: cargaste un keystore pero falta el Alias o la Contraseña.', 'err');
+      if (!aliasVal) $('firmaAlias').focus(); else $('firmaStorePassword').focus();
+      return;
+    }
+  }
+
+  if (!navigator.onLine) {
+    window._pendingBuild = true;
+    toast('Sin conexión: se reintentará al reconectar', 'err');
+    return;
+  }
+
+  if (type === 'pwa') {
+    await prepararPaquetePwa();
+  }
+
+  const privCfg = obtenerCfgPrivacidad();
+  const htmlPreparado = aplicarEscudoAHtml(aplicarAssetsEnHtml($('manualCode').value), privCfg);
+
+  const lf = $('fLogo').files[0];
+  const logo = lf ? await logoDeArchivo(lf) : logoDeLetra(appName, type === 'pwa' ? ($('pwaThemeColor').value || '#8b5cf6') : '#8b5cf6');
+  const body = {
+    mode: 'manual', type,
+    kind, proj, gameEngine,
+    appName,
+    version,
+    versionName: version.replace(/^v/i, ''),
+    versionCode,
+    changelog,
+    repoSlug,
+    repoName: repoSlug,
+    reuseExistingRepo: true,
+    createNewRepoPerBuild: false,
+    privateRepo: !!privCfg.privRepoPrivado,
+    includeSecurityShield: !!privCfg.privInyectarRepo,
+    packageId,
+    applicationId: packageId,
+    logo: logo,
+    signing: firmaActiva ? {
+      enabled: true,
+      alias: aliasVal,
+      storePassword: storePassVal,
+      keyPassword: $('firmaKeyPassword').value,
+      storeType: $('firmaStoreType').value,
+      keystoreFiles: Object.assign({}, zipFirmaAssets, firmaAssets)
+    } : null,
+    model: '',
+    manualCode: htmlPreparado,
+    assets: Object.assign({}, zipAssets, extraAssets, { 'logo.png': logo })
+  };
+  if (!obtenerToken() || !state.github) {
+    log('⚠ Ingresá un token de GitHub antes de iniciar la compilación.', 'wa');
+    toast('Primero conectá GitHub para crear el repo y lanzar Actions.', 'err');
+    $('pat').focus();
+    return;
+  }
+  setConstruyendo(true);
+  ctl = new AbortController();
+  $('progWrap').classList.remove('hidden');
+  const pasos = ['Creando repo y subiendo…','Esperando Actions…','Compilando…','Publicando…','Listo'];
+  function setProg(i, txt) { $('progBar').style.width = Math.min(100, (i / (pasos.length-1)) * 100) + '%'; $('progTxt').textContent = txt || pasos[i]; }
+  setProg(0);
+  try {
+    const buildStartedAt = Date.now();
+    log('Creando repositorio y subiendo archivos…');
+    const r = await api('/api/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    const repoRuns = repoParaRuns(r.repo, r.repoUrl);
+    guardarBuildActivo({ repoRuns, repoUrl:r.repoUrl || '', appName, startedAt:buildStartedAt, after:new Date(buildStartedAt).toISOString(), texto:'Esperando Actions…', progreso:28 });
+    if (!repoRuns) throw new Error('El servidor no devolvió el repositorio creado.');
+    log('✓ Repo creado: ' + (r.repo || r.repoUrl), 'ok');
+    log('✓ Archivos subidos', 'ok');
+    setProg(1);
+    $('aRepo').href = r.repoUrl || ('https://github.com/' + repoRuns); $('aRepo').classList.remove('hidden');
+    if (r.siteUrl) {
+      $('aSite').href = r.siteUrl; $('aSite').classList.remove('hidden');
+      if (type === 'pwa') { $('aPwa').href = r.siteUrl; $('aPwa').classList.remove('hidden'); }
+      $('aPvLive').href = r.siteUrl; $('aPvLive').classList.remove('hidden');
+      $('bCopySite').classList.remove('hidden');
+      $('bDlSite').classList.remove('hidden');
+      $('bCopySite').onclick = () => { navigator.clipboard.writeText(r.siteUrl); toast('URL copiada', 'ok'); };
+      $('bDlSite').onclick = () => {
+        const blob = new Blob([htmlPreparado || aplicarAssetsEnHtml($('manualCode').value)], { type: 'text/html' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = slugify(appName) + '.html'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      };
+      $('qrWrap').classList.remove('hidden');
+      pintarQR(r.siteUrl);
+      log('✓ Web: ' + r.siteUrl + ' (~1 min en publicarse)', 'ok');
+    }
+    const formSnapshot = capturarEstadoFormulario();
+    const entregaRecord = {
+      nombre: body.appName,
+      repoSlug,
+      packageId,
+      version: version,
+      versionCode,
+      changelog: changelog,
+      tipo: type,
+      juego: false,
+      repo: r.repoUrl,
+      site: r.siteUrl || '',
+      fecha: new Date().toLocaleString('es-AR'),
+      ts: Date.now(),
+      form: formSnapshot,
+      logo
+    };
+    saveHist(entregaRecord);
+    renderHist();
+    if ($('__ficha_eliminada__')) {
+      $('__ficha_eliminada__').classList.remove('hidden');
+    }
+    $('ultBuild').textContent = 'Último build (' + version + '): ' + entregaRecord.fecha;
+
+    if (type === 'apk' || type === 'pwa') {
+      log('Compilando APK en GitHub Actions… (podés cancelar)', 'wa');
+      let fallos = 0, consultando = false, detenido = false;
+      const finalizarConsulta = () => { detenido = true; clearTimeout(poll); };
+      const consultarBuild = async () => {
+        if (detenido || consultando) return;
+        consultando = true;
+        try {
+          const run = await api('/api/runs?repo=' + encodeURIComponent(repoRuns) + '&after=' + encodeURIComponent(new Date(buildStartedAt).toISOString()));
+          if (run && run.none) { fallos = 0; return; }
+          fallos = 0;
+          const st = (run.status || '') + (run.conclusion ? ' → ' + run.conclusion : '');
+          if (st && st !== window._lastSt) { log('estado: ' + st); window._lastSt = st; }
+          if (run.status === 'queued' || run.status === 'in_progress') setProg(2, 'Compilando en Actions… (' + run.status + ')');
+          if (run.conclusion === 'success' && run.artifact && run.artifact.downloadUrl) {
+            finalizarConsulta();
+            borrarBuildActivo();
+            setProg(pasos.length - 1, 'Listo ✓');
+            log('✓ APK listo', 'ok');
+            $('aApk').textContent = '⬇ Descargar APK (ZIP)';
+            const urlDescargaApk = run.artifact.downloadUrl;
+            const urlDescargaSistema = API + urlDescargaApk + '&token=' + encodeURIComponent(obtenerToken());
+            $('aApk').href = window.Capacitor ? urlDescargaSistema : '#';
+            $('aApk').target = window.Capacitor ? '_blank' : '_self';
+            $('aApk').rel = 'noopener';
+            $('aApk').onclick = async (ev) => {
+              ev.preventDefault();
+              try {
+                $('aApk').textContent = '⏳ Descargando…';
+                await descargarArchivoProtegido(urlDescargaApk, slugify(appName) + '-apk.zip');
+                $('aApk').textContent = '✓ Descargar APK (ZIP)';
+                toast('Descarga iniciada. Extraé el APK del ZIP.', 'ok');
+              } catch (e) {
+                $('aApk').textContent = '⬇ Descargar APK (ZIP)';
+                log('✗ Descarga: ' + e.message, 'er');
+                toast('No se pudo descargar el artefacto.', 'err');
+              }
+            };
+            $('aApk').classList.remove('hidden');
+            $('acts').classList.remove('hidden');
+            if ($('apkDownloadMsg')) {
+              $('apkDownloadMsg').classList.remove('hidden');
+              $('apkDownloadMsg').textContent = '✓ Compilación lista. Tocá “Descargar APK (ZIP)”. Dentro del ZIP está la APK.';
+            }
+            toast('APK listo en GitHub Actions ✓', 'ok');
+          } else if (run.conclusion === 'success') {
+            setProg(pasos.length - 1, 'Empaquetando APK…');
+            log('✓ Compilación terminada; esperando que GitHub publique el artefacto…', 'wa');
+          } else if (run.conclusion) {
+            finalizarConsulta();
+            borrarBuildActivo();
+            setProg(2, '✗ ' + run.conclusion);
+            log('✗ Compilación: ' + run.conclusion + '. Revisá Actions en el repo.', 'er');
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          fallos++;
+          if (fallos >= 40) {
+            finalizarConsulta();
+            log('✗ No se pudo consultar el estado del build: ' + (e.message || e), 'er');
+          } else if (fallos === 3) {
+            log('⚠ Consulta temporalmente indisponible; reintentando… (' + (e.message || e) + ')', 'wa');
+          }
+        } finally {
+          consultando = false;
+          if (!detenido) poll = setTimeout(consultarBuild, 15000);
+        }
+      };
+      consultarBuild();
+    } else {
+      setProg(pasos.length - 1, 'Listo ✓');
+    }
+    $('acts').classList.remove('hidden');
+  } catch (e) {
+    if (e.name === 'AbortError') { }
+    else log('✗ ' + e.message, 'er');
+  } finally {
+    setConstruyendo(false);
+    ctl = null;
+  }
+};
+
+// ---- mantenimiento: respaldo, restauración y salud ----
+$('bHealthCheck').onclick = async () => {
+  const ok = await checkServerHealth();
+  toast(ok ? 'Servidor Render operativo ✓' : 'Servidor sin respuesta', ok ? 'ok' : 'err');
+};
+// ---- caducidad del token (7 días por seguridad) ----
+(function checkTokenAge() {
+  const ts = +(localStorage.getItem('lf_token_ts') || 0);
+  if (ts && Date.now() - ts > 7 * 86400 * 1000) {
+    limpiarCredenciales();
+    toast('La sesión venció por seguridad. Reconectá GitHub.', 'err');
+  } else if (obtenerToken()) {
+    localStorage.setItem('lf_token_ts', ts || Date.now());
+  }
+})();
+
+// ---- cancelar polling al cerrar pestaña ----
+window.addEventListener('beforeunload', () => { clearInterval(poll); clearTimeout(poll); });
+
+// ---- arranque ----
+const q = new URLSearchParams(location.search);
+const callbackToken = q.get('token') || q.get('api_token') || q.get('access_token');
+if (callbackToken) {
+  guardarTokenSeguro(callbackToken, '');
+  toast('Sesión de GitHub recibida. Verificando conexión…', 'ok');
+}
+if (q.get('error')) log('✗ ' + q.get('error'), 'er');
+history.replaceState({}, '', location.pathname);
+cargarForm();
+refresh();
+setTimeout(reanudarBuildPersistente, 800);
+(async () => {
+  try {
+    const pat = (TOKEN_FIJO && TOKEN_FIJO.indexOf('PEGÁ') !== 0) ? TOKEN_FIJO : obtenerPatGuardado();
+    if (pat && !state.github) await conectarToken(pat);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
